@@ -1,258 +1,177 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HIDE &amp; SEEK ISRAEL</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<style>
-:root{--r:#e10600;--bg:#0a0a0b;--p:#17171a;--t:#fff;--m:#9a9aa2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-section{display:none;min-height:100vh;min-height:100svh;padding:20px;max-width:640px;margin:auto}section.on{display:block}
-h1{font:900 clamp(3rem,16vw,6rem)/.9 Impact,system-ui;letter-spacing:2px;margin:.3em 0 0;text-shadow:0 0 30px #e1060088;animation:gl 3s infinite}
-@keyframes gl{50%{text-shadow:3px 0 var(--r),-3px 0 #fff4}}
-.tag{color:var(--r);font-weight:800;letter-spacing:.5em;margin:0 0 12px}
-.ring{width:140px;height:140px;border:4px solid var(--r);border-radius:50%;margin:30px auto 0;animation:sh 4s infinite ease-in-out;box-shadow:0 0 30px var(--r)}
-@keyframes sh{0%{transform:scale(1.6);opacity:.3}100%{transform:scale(.4);opacity:1}}
-button,input,select{font:inherit;border-radius:10px;border:1px solid #333;background:var(--p);color:var(--t);padding:14px;width:100%;min-height:48px;margin:6px 0}
-button{cursor:pointer;font-weight:800;text-transform:uppercase;letter-spacing:1px;transition:.2s}button:active{transform:scale(.97)}
-button.red{background:var(--r);border-color:var(--r)}button.ghost{background:none}button.sm{width:auto;min-height:44px;padding:8px 12px;margin:2px}
-label{display:block;color:var(--m);font-size:.85rem;margin-top:10px}
-.cards div{background:var(--p);border-inline-start:4px solid var(--r);padding:12px;margin:10px 0;border-radius:8px}
-.lang{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline-end:max(8px,env(safe-area-inset-right));z-index:900;display:flex}.lang button{width:auto;min-height:44px;padding:6px 9px;margin:2px;font-size:.75rem}
-#toast{position:fixed;top:50px;left:50%;transform:translateX(-50%);background:var(--r);padding:12px 18px;border-radius:10px;z-index:2000;font-weight:700;display:none;max-width:90%;text-align:center}
-.map{height:300px;border-radius:12px;direction:ltr;border:1px solid #333}#map{height:100vh;height:100dvh;position:fixed;inset:0;border-radius:0;border:0}
-.pl{display:flex;justify-content:space-between;background:var(--p);padding:10px 14px;border-radius:8px;margin:4px 0}
-.big{font:900 3rem Impact,monospace;letter-spacing:.2em;color:var(--r);text-align:center}
-#hud{position:fixed;top:0;left:0;right:0;z-index:800;background:linear-gradient(#000e,#0000);padding:calc(44px + env(safe-area-inset-top)) 10px 20px;display:flex;justify-content:space-around;text-align:center;pointer-events:none}
-#hud b{display:block;font:900 1.6rem Impact,monospace}#hud small{color:var(--m)}
-#dock{position:fixed;bottom:0;left:0;right:0;z-index:800;background:#000d;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-height:55vh;overflow:auto}
-#dock .row{display:flex;gap:6px}#dock .row button{margin:3px 0;padding:10px;font-size:.75rem}
-.pill{display:inline-block;background:var(--r);padding:3px 10px;border-radius:99px;font-weight:800;font-size:.8rem}
-#lock,.modal{position:fixed;inset:0;background:#000e;z-index:1500;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column}
-#out{display:none;background:#e1060033;border:1px solid var(--r);padding:8px;border-radius:8px;margin-bottom:6px;font-weight:700}
-.mc{background:var(--p);border:1px solid var(--r);border-radius:10px;padding:10px;margin:6px 0}
-table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #222;text-align:start}
-@media(max-width:480px){
- section{padding:16px}
- #home{padding-top:64px}
- #dock{padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left))}
- #dock>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- #dock>.row button{width:100%;min-width:0;min-height:48px;margin:0;padding:10px 6px;font-size:.7rem}
- #hud{padding-right:6px;padding-left:6px}
- #hud b{font-size:1.35rem}
- #hud small{font-size:.7rem}
- #city{min-width:0}
-}
-</style></head><body>
-<div id="toast"></div>
-<div class="lang"><button onclick="setL(0)">FR</button><button onclick="setL(1)">EN</button><button onclick="setL(2)">עב</button></div>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethan Gallery - Tableaux personnalisés</title>
+    <meta name="description" content="Ethan Gallery : transformez vos photos en tableaux personnalisés, peints et dessinés à la main. Envoyez votre photo et votre idée, je m'occupe du reste.">
+    <meta name="theme-color" content="#e00000">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Ethan Gallery - Tableaux personnalisés">
+    <meta property="og:description" content="Ethan Gallery : transformez vos photos en tableaux personnalisés, peints et dessinés à la main. Envoyez votre photo et votre idée, je m'occupe du reste.">
+    <meta property="og:image" content="dark-angel.jpeg">
+    <meta property="og:site_name" content="Ethan Gallery">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&display=swap">
+    <script>try{var p=JSON.parse(localStorage.getItem("eg_prefs")||"{}");if(p.transitions===false||p.anim===false)document.documentElement.classList.add("sans-transition");if(p.theme==="sombre"||(p.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("sombre");if(p.texte==="grand")document.documentElement.classList.add("grand");var l=localStorage.getItem("eg_lang");if(l==="en"||l==="he"){document.documentElement.lang=l;document.documentElement.dir=l==="he"?"rtl":"ltr"}}catch(e){}</script>
+    <link rel="stylesheet" href="style.css?v=25">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Ethan Gallery", "description": "Tableaux et portraits personnalisés, peints et dessinés à la main.", "telephone": "+972559955591", "sameAs": ["https://instagram.com/Ethan_bitan"]}</script>
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo">Ethan Gallery</a>
+    <button class="menu-mobile" id="menu-mobile" aria-label="Ouvrir le menu" aria-expanded="false" type="button">☰</button>
+    <div class="liens">
+        <a href="index.html" aria-current="page">Accueil</a><a href="creations.html">Créations</a><a href="fonctionnement.html">Comment ça marche</a><a href="contact.html">Contact</a>
+        <a href="commande.html" class="bouton-nav-commander">Commander</a>
+    </div>
+</nav>
+<main>
 
-<section id="home" class="on">
- <div class="ring"></div><h1>HIDE<br>&amp; SEEK</h1><p class="tag">ISRAEL</p><p data-i="sub"></p>
- <button class="red" onclick="show('create')" data-i="create"></button>
- <button onclick="show('join')" data-i="join"></button>
- <button class="ghost" onclick="rules.scrollIntoView({behavior:'smooth'})" data-i="how"></button>
- <div id="rules" class="cards"><div data-i="r1"></div><div data-i="r2"></div><div data-i="r3"></div><div data-i="r4"></div><div data-i="r5"></div></div>
+<section class="heros">
+    <div class="heros-in">
+        <div class="heros-texte">
+            <h1>Votre photo devient une œuvre.</h1>
+            <p class="lead">Un tableau peint à la main à partir de votre photo : un portrait, un souvenir, votre personnage préféré. Envoyez votre image, choisissez le format, je m'occupe du reste.</p>
+            <div class="actions">
+                <a href="commande.html" class="bouton">Commander mon tableau</a>
+                <a href="creations.html" class="bouton contour-clair">Voir les créations</a>
+            </div>
+            <ul class="heros-points"><li>Peint à la main</li><li>Prix annoncé d'avance</li><li>Poster imprimé en option</li></ul>
+        </div>
+        <div class="mosaique" role="group" aria-label="Quelques-unes de mes créations"><div class="col"><button type="button" class="oeuvre" data-oeuvre="deadpool.jpeg" aria-label="Voir Deadpool"><img src="./deadpool.jpeg" alt="Deadpool"></button><button type="button" class="oeuvre" data-oeuvre="tate langdon.jpeg" aria-label="Voir Tate Langdon"><img src="./tate langdon.jpeg" alt="Tate Langdon"></button></div><div class="col"><button type="button" class="oeuvre" data-oeuvre="sukuna.jpeg" aria-label="Voir Sukuna"><img src="./sukuna.jpeg" alt="Sukuna"></button><button type="button" class="oeuvre" data-oeuvre="dark-angel.jpeg" aria-label="Voir Dark Angel"><img src="./dark-angel.jpeg" alt="Dark Angel"></button></div><div class="col"><button type="button" class="oeuvre" data-oeuvre="ghost face.jpeg" aria-label="Voir Ghost Face"><img src="./ghost face.jpeg" alt="Ghost Face"></button><button type="button" class="oeuvre" data-oeuvre="street-fighter.jpeg" aria-label="Voir Street Fighter"><img src="./street-fighter.jpeg" alt="Street Fighter"></button></div></div>
+    </div>
 </section>
 
-<section id="create">
- <button class="sm ghost" onclick="show('home')" data-i="back"></button>
- <label data-i="yname"></label><input id="pname" maxlength="20">
- <label data-i="name"></label><input id="gname" maxlength="40">
- <label data-i="city"></label><div style="display:flex;gap:6px"><input id="city"><button class="sm" onclick="searchCity()" data-i="search"></button></div>
- <p style="color:var(--m);font-size:.85rem" data-i="tap2map"></p><div id="cmap" class="map"></div>
- <label><span data-i="radius"></span>: <b id="radv">800 m</b></label><input id="rad" type="range" min="200" max="3000" step="50" value="800" oninput="setRad()">
- <label data-i="hunters"></label><input id="nh" type="number" min="1" max="10" value="1">
- <label data-i="hiders"></label><input id="nx" type="number" min="1" max="30" value="4">
- <label data-i="dur"></label><input id="dur" type="number" min="8" max="120" value="20">
- <label data-i="head"></label><input id="hs" type="number" min="10" max="600" value="90">
- <button class="red" onclick="ask(createGame)" data-i="create"></button>
+<section class="zone">
+    <div class="bloc vitrine">
+        <div class="vitrine-tete">
+            <h2>Mes dernières créations</h2>
+            <a href="creations.html" class="lien-fleche" id="lien-toutes">Voir toutes les créations</a>
+        </div>
+        <div class="grille-dessins"></div>
+    </div>
 </section>
 
-<section id="join">
- <button class="sm ghost" onclick="show('home')" data-i="back"></button>
- <label data-i="yname"></label><input id="pname2" maxlength="20">
- <label data-i="code"></label><input id="jcode" maxlength="6" style="text-transform:uppercase;text-align:center;font-size:2rem;letter-spacing:.3em">
- <button class="red" onclick="ask(()=>joinCode($('jcode').value.trim(),$('pname2').value))" data-i="join"></button>
+<section class="zone" id="videos" hidden>
+    <div class="bloc">
+        <h2>Dans l'atelier</h2>
+        <p class="intro-bloc">Quelques instants avec moi : la peinture, le travail, le résultat.</p>
+        <div class="videos-grille"></div>
+    </div>
 </section>
 
-<section id="lobby">
- <h2 id="lname"></h2><div class="big" id="lcode"></div>
- <button onclick="copyLink()" data-i="copy"></button>
- <h3><span data-i="players"></span> (<span id="lcount"></span>)</h3><div id="lpl"></div>
- <button class="red" id="startb" onclick="startGame()" data-i="start"></button>
- <button class="ghost" onclick="leave()" data-i="leave"></button>
+<section class="zone zone-douce">
+    <div class="bloc">
+        <h2>De votre photo à votre tableau</h2>
+        <ol class="parcours">
+            <li><span class="parcours-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><h3>1. Envoyez votre photo</h3><p>Une photo nette et bien éclairée donne le meilleur résultat. Ajoutez-la sur la page Commander.</p></li>
+            <li><span class="parcours-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span><h3>2. Choisissez votre format</h3><p>Trois tailles, un style, et quelques mots sur vos couleurs et votre idée. Le prix s'affiche tout de suite.</p></li>
+            <li><span class="parcours-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span><h3>3. Je peins, vous recevez</h3><p>Nous confirmons ensemble le prix sur WhatsApp, puis je réalise votre tableau à la main.</p></li>
+        </ol>
+        <p class="lien-bas"><a href="fonctionnement.html" class="lien-fleche">Tous les détails et les questions fréquentes</a></p>
+    </div>
 </section>
 
-<section id="game" style="padding:0;max-width:none">
- <div id="map" class="map"></div>
- <div id="hud"><div><small data-i="timeleft"></small><b id="tl"></b></div><div><small data-i="next"></small><b id="nx2"></b></div><div><small data-i="left"></small><b id="al"></b></div></div>
- <div id="dock">
-  <div id="out" data-i="out"></div>
-  <div><span class="pill" id="role"></span> <small id="edge" style="color:var(--m)"></small></div>
-  <div id="hider"><small data-i="yourcode"></small><div class="big" id="ec" style="font-size:2rem"></div>
-   <div class="mc" id="mis"></div></div>
-  <div id="hunter"><div class="row"><input id="fc" placeholder="" inputmode="numeric" style="margin:3px 0"><button class="red" onclick="found()" data-i="found"></button></div></div>
-  <div class="row"><button onclick="toggleShare()" id="shb"></button><button onclick="sosm.style.display='flex'" style="background:#900" data-i="sos"></button><button class="ghost" onclick="leave()" data-i="leave"></button><button class="ghost" id="stopb" onclick="sb.rpc('end_game',{p_game:gid})" data-i="stop"></button></div>
- </div>
- <div id="lock"><p data-i="locked"></p><div class="big" id="lockt"></div></div>
+<section class="zone" id="avant-apres" hidden>
+    <div class="bloc">
+        <h2>De la photo au tableau</h2>
+        <p class="intro-bloc">Faites glisser le curseur pour comparer la photo envoyée et le tableau terminé.</p>
+        <div class="ba-grille"></div>
+    </div>
 </section>
 
-<section id="end">
- <h1 style="font-size:3rem" data-i="results"></h1><h2 id="win" style="color:var(--r)"></h2>
- <p id="best"></p><div style="overflow:auto"><table id="rank"></table></div>
- <button class="red" onclick="location.href=location.pathname" data-i="back"></button>
+<section class="zone">
+    <div class="bloc">
+        <h2>Les formats et les prix</h2>
+        <p class="intro-bloc">Chaque tableau est peint sur mesure. Le prix est annoncé d'avance et confirmé avec vous avant de commencer.</p>
+        <div class="formats">
+            <div class="format"><div class="format-visuel"><span class="format-cadre" style="--w:30;--h:40"></span></div><h3>30 × 40 cm</h3><p>Bureau, étagère</p><p class="format-prix">à partir de <strong data-prix="30x40"></strong></p></div>
+            <div class="format"><div class="format-visuel"><span class="format-cadre" style="--w:50;--h:70"></span></div><h3>50 × 70 cm</h3><p>Salon, chambre</p><p class="format-prix">à partir de <strong data-prix="50x70"></strong></p></div>
+            <div class="format"><div class="format-visuel"><span class="format-cadre" style="--w:70;--h:100"></span></div><h3>70 × 100 cm</h3><p>Grand format, pièce maîtresse</p><p class="format-prix">à partir de <strong data-prix="70x100"></strong></p></div>
+        </div>
+        <p class="note-poster" data-i18n="note-poster">Vous préférez une version plus abordable ? Chaque création existe aussi en <strong>poster imprimé</strong>, de <span data-poster="min"></span> à <span data-poster="max"></span>, avec un cadre en option (+<span data-poster="cadre"></span>).</p>
+        <div class="piece-bloc" id="piece-accueil"></div>
+        <div class="cadeau-carte">
+            <span class="cadeau-ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
+            <div class="cadeau-texte"><h3>Offrez un tableau unique</h3><p>Anniversaire, mariage, naissance, fête : un portrait peint à la main à partir d'une photo, c'est un cadeau dont on se souvient. Indiquez simplement pour qui il est et la date souhaitée.</p></div>
+            <a href="commande.html?cadeau=1" class="bouton">Offrir un tableau</a>
+        </div>
+    </div>
 </section>
 
-<div id="consent" class="modal"><p data-i="consent"></p><button class="red" onclick="consent.style.display='none';localStorage.ok=1;pend&&pend()" data-i="accept"></button></div>
-<div id="sosm" class="modal"><h2 style="color:var(--r)">SOS</h2>
- <a href="tel:100"><button class="red">Police 100</button></a><a href="tel:101"><button class="red">MDA 101</button></a><a href="tel:102"><button class="red">Fire 102</button></a>
- <button class="ghost" onclick="sosm.style.display='none'">✕</button></div>
+<section class="zone" id="avis" hidden>
+    <div class="bloc">
+        <h2>Ils ont reçu leur tableau</h2>
+        <p class="intro-bloc">Les mots de celles et ceux qui m'ont fait confiance.</p>
+        <div class="avis-grille"></div>
+        <p class="lien-bas"><a href="https://wa.me/972559955591?text=Bonjour%2C%20voici%20mon%20avis%20sur%20mon%20tableau%20%3A%20" target="_blank" rel="noopener" class="lien-fleche">Laisser mon avis</a></p>
+    </div>
+</section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-// ====== CONFIG: colle ici l'URL et la clé anon de ton projet Supabase ======
-const SB_URL='https://YOUR-PROJECT.supabase.co', SB_KEY='YOUR-ANON-KEY';
-const sb=supabase.createClient(SB_URL,SB_KEY);
-const $=id=>document.getElementById(id);
-let LG=+localStorage.l||0,uid,gid,G,P=[],me,ch,pos,sharing=true,cur,pend,cm,cc,cen,gm,zc,nc,mk,hc,warned=-1,drad=0,M={},stayT=0,taps=[],lastUp=0,lastChk=0,watch,hint;
-const T={
-sub:["Le Battle Royale du cache-cache, en vrai.","Real-life battle royale hide & seek.","מחבואים בסגנון באטל רויאל, במציאות."],
-create:["Créer une partie","Create a game","צור משחק"],join:["Rejoindre une partie","Join a game","הצטרף למשחק"],how:["Comment jouer ?","How to play?","איך משחקים?"],
-r1:["🎯 Chasseurs contre joueurs cachés, en extérieur.","🎯 Hunters vs hiders, outdoors.","🎯 ציידים נגד מסתתרים, בחוץ."],
-r2:["🔴 La zone rouge rétrécit toutes les 4 minutes.","🔴 The red zone shrinks every 4 minutes.","🔴 האזור האדום מצטמצם כל 4 דקות."],
-r3:["⚡ Missions : points, indices, protection.","⚡ Missions: points, hints, shield.","⚡ משימות: נקודות, רמזים, הגנה."],
-r4:["🕶 Les chasseurs ne voient jamais ton GPS.","🕶 Hunters never see your GPS.","🕶 הציידים לעולם לא רואים את ה-GPS שלך."],
-r5:["🛟 Jamais sur routes, voies ferrées, chantiers ou zones militaires.","🛟 Never on roads, railways, construction or military zones.","🛟 לעולם לא בכבישים, מסילות, אתרי בנייה או אזורים צבאיים."],
-back:["← Retour","← Back","← חזרה"],yname:["Ton pseudo","Your nickname","הכינוי שלך"],name:["Nom de la partie","Game name","שם המשחק"],
-city:["Ville (Israël)","City (Israel)","עיר (ישראל)"],search:["Chercher","Search","חפש"],tap2map:["Touche la carte pour placer le centre de la zone","Tap the map to set the zone center","לחץ על המפה לקביעת מרכז האזור"],
-radius:["Rayon initial","Initial radius","רדיוס התחלתי"],hunters:["Chasseurs","Hunters","ציידים"],hiders:["Joueurs cachés","Hiders","מסתתרים"],
-dur:["Durée (min)","Duration (min)","משך (דקות)"],head:["Avance des cachés (s)","Hiders' head start (s)","יתרון למסתתרים (שנ')"],
-code:["Code de la partie","Game code","קוד משחק"],copy:["Copier le lien d'invitation","Copy invite link","העתק קישור הזמנה"],players:["Joueurs","Players","שחקנים"],
-start:["Lancer la partie","Start game","התחל משחק"],leave:["Quitter","Leave","יציאה"],sos:["Urgence","Emergency","חירום"],stop:["Arrêter","End","סיום"],
-timeleft:["Temps","Time","זמן"],next:["Prochaine zone","Next zone","אזור הבא"],left:["Cachés","Hiders","מסתתרים"],
-out:["⚠ Hors zone ! Rejoins le cercle rouge.","⚠ Outside the zone! Get inside the red circle.","⚠ מחוץ לאזור! חזור לעיגול האדום."],
-yourcode:["Ton code d'élimination (donne-le si tu es trouvé)","Your elimination code (give it if found)","קוד ההדחה שלך (מסור אם נמצאת)"],
-found:["Joueur trouvé","Found him","מצאתי"],locked:["Les cachés se déplacent… la chasse commence dans","Hiders are moving… hunt starts in","המסתתרים זזים… הציד מתחיל בעוד"],
-locked2:["Les cachés se déplacent…","Hiders are moving…","המסתתרים זזים…"],
-ok:["Joueur éliminé !","Player eliminated!","שחקן הודח!"],invalid:["Code invalide","Invalid code","קוד שגוי"],shield:["Joueur protégé","Player shielded","השחקן מוגן"],early:["Chasse pas encore ouverte","Hunt not open yet","הציד טרם נפתח"],
-warn:["⚠ La zone rétrécit dans 30 s !","⚠ Zone shrinks in 30s!","⚠ האזור מצטמצם בעוד 30 שנ'!"],
-hr:["CHASSEUR","HUNTER","צייד"],xr:["CACHÉ","HIDDEN","מסתתר"],dead:["ÉLIMINÉ","ELIMINATED","הודחת"],share:["GPS","GPS","GPS"],
-mreach:["Atteins le point marqué (25 m)","Reach the marked point (25 m)","הגע לנקודה (25 מ')"],mstay:["Reste 30 s près du point marqué","Stay 30 s near the marked point","הישאר 30 שנ' ליד הנקודה"],
-mtap:["Défi : 20 taps en 8 s","Challenge: 20 taps in 8s","אתגר: 20 לחיצות ב-8 שנ'"],tap:["TAPE !","TAP!","לחץ!"],mission:["Mission","Mission","משימה"],
-done:["Mission réussie !","Mission complete!","משימה הושלמה!"],p50:["+50 pts","+50 pts","+50 נק'"],p100:["+100 pts","+100 pts","+100 נק'"],hint:["Indice chasseurs","Hunter hint","רמז על ציידים"],shieldr:["Protection 20 s","Shield 20s","הגנה 20 שנ'"],
-nohint:["Pas d'indice disponible","No hint available","אין רמז"],
-results:["Résultats","Results","תוצאות"],wh:["🏆 Les chasseurs gagnent","🏆 Hunters win","🏆 הציידים ניצחו"],wx:["🏆 Les cachés gagnent","🏆 Hiders win","🏆 המסתתרים ניצחו"],
-bh:["Meilleur chasseur","Best hunter","הצייד הטוב"],bx:["Meilleur caché","Best hider","המסתתר הטוב"],surv:["Survie","Survival","הישרדות"],mis:["Missions","Missions","משימות"],pts:["Points","Points","נקודות"],
-inv:["Lien copié","Link copied","הקישור הועתק"],need:["Place le centre sur la carte","Set the center on the map","קבע מרכז במפה"],
-consent:["Je jouerai uniquement dans un espace autorisé, loin des routes, voies ferrées, chantiers et zones militaires, sans aucun risque. Mon GPS ne sera jamais visible par les chasseurs.","I will only play in allowed areas, away from roads, railways, construction and military zones, taking no risks. Hunters never see my GPS.","אשחק רק באזורים מותרים, הרחק מכבישים, מסילות, אתרי בנייה ואזורים צבאיים, ללא סיכונים. הציידים לא רואים את ה-GPS שלי."],
-accept:["J'accepte","I agree","מסכים"]};
-const t=k=>T[k]?T[k][LG]:k;
-function setL(i){LG=i;localStorage.l=i;document.documentElement.lang=['fr','en','he'][i];document.documentElement.dir=i==2?'rtl':'ltr';
- document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('fc').placeholder='00000';if(G)render(true)}
-function toast(m,ms=3000){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',ms)}
-function show(id){cur=id;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));scrollTo(0,0);if(id=='create')initCMap()}
-const fmt=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km';
-const mm=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function dist(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)*r/2);return R*Math.hypot(x,y)}
-function ask(cb){if(localStorage.ok)cb();else{pend=cb;$('consent').style.display='flex'}}
+<section class="zone zone-douce" id="apropos">
+    <div class="bloc apropos">
+        <div class="apropos-texte">
+            <h2>À propos de moi</h2>
+            <p>Je m'appelle Ethan et ma passion est l'art. J'aime dessiner, peindre et donner vie à mes idées à travers des créations uniques. Au fil du temps, j'ai développé mon propre style et commencé à réaliser des portraits et des tableaux personnalisés.</p>
+            <p>À travers Ethan Gallery, je souhaite partager mon univers et créer des œuvres qui ont une vraie signification pour chaque personne.</p>
+            <ul class="atouts"><li>100 % fait main</li><li>Pièces uniques</li><li>Posters imprimés en option</li></ul>
+            <p><a href="https://instagram.com/Ethan_bitan" target="_blank" rel="noopener" class="lien-fleche">Plus de créations sur Instagram @Ethan_bitan</a></p>
+        </div>
+        <figure class="apropos-img"><img src="./dark-angel.jpeg" alt="Tableau Dark Angel, peint à la main" loading="lazy"></figure>
+    </div>
+</section>
 
-// ---------- Création ----------
-function initCMap(){if(!cm){cm=L.map('cmap').setView([31.8,35.0],8);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(cm);
- cm.on('click',e=>{cen=e.latlng;if(cc)cc.setLatLng(cen).setRadius(+$('rad').value);else cc=L.circle(cen,{radius:+$('rad').value,color:'#e10600'}).addTo(cm)})}
- setTimeout(()=>cm.invalidateSize(),60)}
-function setRad(){$('radv').textContent=fmt(+$('rad').value);cc&&cc.setRadius(+$('rad').value)}
-async function searchCity(){const q=$('city').value;if(!q)return;
- try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=il&accept-language='+['fr','en','he'][LG]+'&q='+encodeURIComponent(q))).json();
- if(r[0]){cm.setView([+r[0].lat,+r[0].lon],14);cen=L.latLng(+r[0].lat,+r[0].lon);if(cc)cc.setLatLng(cen);else cc=L.circle(cen,{radius:+$('rad').value,color:'#e10600'}).addTo(cm)}}catch(e){toast(e.message)}}
-const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-async function createGame(){if(!cen)return toast(t('need'));const code=gen();
- const {error}=await sb.from('games').insert({code,name:$('gname').value||'Hide & Seek',city:$('city').value,lat:cen.lat,lng:cen.lng,radius:+$('rad').value,hunters:+$('nh').value,hiders:+$('nx').value,duration_min:+$('dur').value,head_start_sec:+$('hs').value});
- if(error)return toast(error.message);joinCode(code,$('pname').value)}
-async function joinCode(code,name){const {data,error}=await sb.rpc('join_game',{p_code:code,p_name:name||'Player'+(Math.random()*99|0)});
- if(error)return toast(error.message);localStorage.g=data;enter(data)}
-function copyLink(){const u=location.origin+location.pathname+'?c='+G.code;navigator.clipboard?.writeText(u);toast(t('inv'))}
+<section class="zone" id="nouveautes">
+    <div class="bloc nouveautes">
+        <h2>Ne ratez pas mon prochain tableau</h2>
+        <p class="intro-bloc">Chaque tableau est une pièce unique. Dites-moi que vous voulez être prévenu, ou suivez-moi pour voir mes créations en avant-première.</p>
+        <div class="actions">
+            <a href="https://wa.me/972559955591?text=Bonjour%2C%20pr%C3%A9venez-moi%20quand%20vous%20publiez%20un%20nouveau%20tableau." target="_blank" rel="noopener" class="bouton whatsapp">Me prévenir sur WhatsApp</a>
+            <a href="https://instagram.com/Ethan_bitan" target="_blank" rel="noopener" class="bouton contour">Me suivre sur Instagram</a>
+        </div>
+    </div>
+</section>
 
-// ---------- Temps réel ----------
-async function load(){const [g,p]=await Promise.all([sb.from('games').select().eq('id',gid).single(),sb.from('players').select().eq('game_id',gid)]);
- if(!g.data)return;G=g.data;P=p.data||[];const was=me&&me.alive;me=P.find(x=>x.user_id==uid);if(was&&me&&!me.alive&&G.status=='running'){toast('☠ '+t('dead'),6000);navigator.vibrate?.([500,200,500])}render()}
-async function enter(id){gid=id;await load();if(!me){delete localStorage.g;return show('home')}
- if(ch)sb.removeChannel(ch);
- ch=sb.channel('g'+id).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+id},load)
-  .on('postgres_changes',{event:'*',schema:'public',table:'players',filter:'game_id=eq.'+id},load).subscribe();
- clearInterval(window.tk);window.tk=setInterval(loop,250);clearInterval(window.pl);window.pl=setInterval(load,6000)}
-function render(force){if(!G)return;
- if(G.status=='lobby'){if(cur!='lobby')show('lobby');$('lname').textContent=G.name+(G.city?' · '+G.city:'');$('lcode').textContent=G.code;$('lcount').textContent=P.length+'/'+(G.hunters+G.hiders);
-  $('lpl').innerHTML=P.map(p=>'<div class="pl"><span></span>'+(p.user_id==G.host?'👑':'')+'</div>').join('');$('lpl').querySelectorAll('span').forEach((s,i)=>s.textContent=P[i].name);
-  $('startb').style.display=G.host==uid?'block':'none'}
- else if(G.status=='running'){if(cur!='game')beginGame();roleUI()}
- else if(G.status=='ended'){if(cur!='end')endGame();else if(force)endGame()}}
-async function startGame(){if(P.length<2)return toast('2+');const {error}=await sb.rpc('start_game',{p_game:gid});if(error)toast(error.message)}
-async function leave(){await sb.rpc('leave_game',{p_game:gid});delete localStorage.g;navigator.geolocation.clearWatch(watch);clearInterval(window.tk);location.href=location.pathname}
-
-// ---------- Partie ----------
-function beginGame(){show('game');navigator.wakeLock?.request('screen').catch(()=>{});
- if(!gm){gm=L.map('map',{zoomControl:false}).setView([G.lat,G.lng],16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OSM'}).addTo(gm);
-  zc=L.circle([G.lat,G.lng],{radius:G.radius,color:'#e10600',weight:4,fillColor:'#e10600',fillOpacity:.08}).addTo(gm);
-  nc=L.circle([G.lat,G.lng],{radius:G.radius*.7,color:'#fff',weight:2,dashArray:'6 8',fill:false}).addTo(gm);drad=G.radius;
-  mk=L.circleMarker([G.lat,G.lng],{radius:8,color:'#fff',fillColor:'#2a8cff',fillOpacity:1}).addTo(gm);gm.fitBounds(zc.getBounds())}
- setTimeout(()=>gm.invalidateSize(),100);
- watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};mk.setLatLng(pos)},e=>toast('GPS: '+e.message,6000),{enableHighAccuracy:true,maximumAge:2000});
- if(me.role=='hider')sb.from('secrets').select('code').eq('player_id',me.id).single().then(r=>$('ec').textContent=r.data?.code||'')}
-function roleUI(){const h=me.role=='hider';$('role').textContent=!me.alive?t('dead'):t(h?'xr':'hr');
- $('hider').style.display=h&&me.alive?'block':'none';$('hunter').style.display=!h&&me.alive?'block':'none';
- $('stopb').style.display=G.host==uid?'block':'none';$('shb').textContent='📡 '+t('share')+(sharing?' ON':' OFF');
- $('al').textContent=P.filter(p=>p.role=='hider'&&p.alive).length}
-function toggleShare(){sharing=!sharing;if(!sharing)sb.from('positions').delete().eq('player_id',me.id);roleUI()}
-function zone(){const el=(Date.now()-new Date(G.started_at))/1000,ph=Math.floor(el/240),r=n=>Math.max(30,G.radius*Math.pow(.7,n));return{el,ph,r:r(ph),nr:r(ph+1),next:240-el%240}}
-function loop(){if(!G||G.status!='running'||cur!='game')return;const z=zone(),now=Date.now();
- drad+=(z.r-drad)*.12;zc.setRadius(drad);nc.setRadius(z.nr);
- $('tl').textContent=mm(G.duration_min*60-z.el);$('nx2').textContent=mm(z.next);
- if(z.next<=30&&warned!=z.ph){warned=z.ph;toast(t('warn'),5000);navigator.vibrate?.([300,100,300])}
- let outside=false;if(pos){const d=dist(pos.lat,pos.lng,G.lat,G.lng);outside=d>z.r;$('edge').textContent=(outside?'+':'')+fmt(Math.abs(z.r-d))+' ↔'}
- $('out').style.display=outside&&me.alive?'block':'none';
- const lk=me.role=='hunter'&&z.el<G.head_start_sec;$('lock').style.display=lk?'flex':'none';$('lockt').textContent=mm(G.head_start_sec-z.el);
- if(pos&&sharing&&now-lastUp>4000&&me.alive){lastUp=now;sb.from('positions').upsert({player_id:me.id,game_id:gid,role:me.role,lat:pos.lat,lng:pos.lng,updated_at:new Date().toISOString()})}
- if(now-lastChk>5000){lastChk=now;sb.rpc('check_end',{p_game:gid})}
- if(me.role=='hider'&&me.alive)missions(z)}
-
-// ---------- Missions ----------
-function rng(s){let h=0;for(const c of s)h=Math.imul(31,h)+c.charCodeAt(0)|0;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function missions(z){if(M.ph!=z.ph){if(!M.busy&&Date.now()>(M.wait||0)){M.busy=true;
-  sb.rpc('mission_info',{p_game:gid}).then(({data})=>{if(!data){M.busy=false;M.wait=Date.now()+3000;return}
-   if(M.mk)gm.removeLayer(M.mk);M={ph:data.phase,type:data.type,rew:data.rew,pt:{lat:data.lat,lng:data.lng},done:false};stayT=0;taps=[];
-   M.mk=M.type!='tap'?L.circle(M.pt,{radius:25,color:'#ffd400',fillOpacity:.25}).addTo(gm):null})}return}
- const el=$('mis');if(M.done){el.textContent='✔ '+t('done');return}
- let txt='🎯 '+t('mission')+': '+t('m'+M.type)+' → '+t(M.rew)+(!sharing&&M.type!='tap'?' · 📡 GPS ON':'');
- if(M.type=='tap'){const n=Date.now();taps=taps.filter(x=>n-x<8000);el.innerHTML='';const s=document.createElement('div');s.textContent=txt+' ('+taps.length+'/20)';const b=document.createElement('button');b.className='red';b.textContent=t('tap');b.onclick=()=>{taps.push(Date.now());if(taps.length>=20)complete()};el.append(s,b);return}
- if(pos){const d=dist(pos.lat,pos.lng,M.pt.lat,M.pt.lng);txt+=' · '+fmt(d);
-  if(M.type=='reach'&&d<=25)return complete();
-  if(M.type=='stay'){stayT=d<=30?stayT+.25:0;txt+=' · '+Math.floor(stayT)+'/30 s';if(stayT>=30)return complete()}}
- el.textContent=txt}
-async function complete(){if(M.done||Date.now()<(M.w2||0))return;M.w2=Date.now()+4000;
- const {data}=await sb.rpc('complete_mission',{p_game:gid,p_phase:M.ph});if(!data)return;
- M.done=true;toast('✔ '+t('done')+' '+t(data));if(M.mk)gm.removeLayer(M.mk);if(data=='hint')getHint()}
-async function getHint(){const {data}=await sb.rpc('hunter_hint',{p_game:gid});if(!data)return toast(t('nohint'));
- if(hc)gm.removeLayer(hc);hc=L.circle([data.lat,data.lng],{radius:300,color:'#ff7a00',dashArray:'4 6'}).addTo(gm);setTimeout(()=>hc&&gm.removeLayer(hc),30000)}
-
-// ---------- Chasse ----------
-async function found(){const c=$('fc').value.trim();if(!c)return;const {data}=await sb.rpc('eliminate',{p_game:gid,p_code:c});$('fc').value='';toast(t(data||'invalid'))}
-
-// ---------- Résultats ----------
-function endGame(){show('end');navigator.geolocation.clearWatch(watch);clearInterval(window.tk);
- const t0=new Date(G.started_at),t1=new Date(G.ended_at);
- const rows=P.filter(p=>p.role).map(p=>{const s=((p.found_at?new Date(p.found_at):t1)-t0)/1000;return{...p,s,tot:p.score+(p.role=='hider'?Math.floor(s/10):0)}}).sort((a,b)=>b.tot-a.tot);
- const hw=P.some(p=>p.role=='hider'&&p.alive);$('win').textContent=t(hw?'wx':'wh');
- const bh=rows.find(r=>r.role=='hunter'),bx=rows.find(r=>r.role=='hider');
- $('best').textContent='🔫 '+t('bh')+': '+(bh?.name||'-')+'  ·  🕶 '+t('bx')+': '+(bx?.name||'-');
- const tb=$('rank');tb.innerHTML='<tr><th>#</th><th></th><th>'+t('surv')+'</th><th>'+t('mis')+'</th><th>'+t('pts')+'</th></tr>';
- rows.forEach((r,i)=>{const tr=tb.insertRow();[i+1,(r.role=='hunter'?'🔫 ':'🕶 ')+r.name,mm(r.s),r.missions,r.tot].forEach(v=>tr.insertCell().textContent=v)})}
-
-// ---------- Init ----------
-(async()=>{setL(LG);
- let {data:{session}}=await sb.auth.getSession();if(!session){session=(await sb.auth.signInAnonymously()).data.session}
- uid=session?.user.id;const c=new URLSearchParams(location.search).get('c');
- if(c){show('join');$('jcode').value=c.toUpperCase()}
- else if(localStorage.g)enter(localStorage.g)})();
-</script></body></html>
+<section class="appel" id="contact">
+    <div class="appel-in">
+        <h2>Votre prochaine œuvre commence par une photo.</h2>
+        <p>Envoyez-la moi avec votre idée. Je vous confirme le prix sur WhatsApp avant de commencer.</p>
+        <div class="actions">
+            <a href="commande.html" class="bouton">Commander mon tableau</a>
+            <a href="https://wa.me/972559955591" target="_blank" rel="noopener" class="bouton whatsapp">Écrire sur WhatsApp</a>
+        </div>
+        <p class="appel-contact" dir="ltr"><a href="https://wa.me/972559955591" target="_blank" rel="noopener">+972 55 995 5591</a><a href="https://instagram.com/Ethan_bitan" target="_blank" rel="noopener">Instagram @Ethan_bitan</a></p>
+    </div>
+</section>
+<dialog id="fenetre-produit" aria-labelledby="produit-titre">
+    <button class="popup-fermer" aria-label="Fermer">×</button>
+    <img id="produit-image" src="" alt="">
+    <div class="produit-infos">
+        <p class="produit-stock"></p>
+        <h2 id="produit-titre"></h2>
+        <p id="produit-description"></p>
+        <p id="produit-prix"></p>
+        <button type="button" class="bouton whatsapp" id="produit-commander">Commander sur WhatsApp</button>
+        <p id="produit-sur-mesure" hidden><a href="commande.html">Ce tableau est unique : je peux en peindre une version pour vous</a></p>
+    </div>
+</dialog>
+</main>
+<footer>
+    <div class="pied">
+        <div class="pied-marque"><strong>Ethan Gallery</strong><p>Tableaux et portraits personnalisés, peints et dessinés à la main.</p></div>
+        <div class="pied-col"><span class="pied-titre">Découvrir</span><a href="creations.html">Créations</a><a href="fonctionnement.html">Comment ça marche</a><a href="commande.html">Commander</a></div>
+        <div class="pied-col"><span class="pied-titre">Contact</span><a href="https://wa.me/972559955591" target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/Ethan_bitan" target="_blank" rel="noopener">Instagram @Ethan_bitan</a><a href="contact.html">Formulaire de contact</a></div>
+    </div>
+    <p class="pied-bas">© 2026 Ethan Gallery. Originaux faits main, posters imprimés en option.</p>
+</footer>
+<script src="script.js?v=25"></script>
+<script src="extras.js?v=25"></script>
+<script src="langues.js?v=25"></script>
+</body>
+</html>
