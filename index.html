@@ -6,23 +6,23 @@
 <style>
 :root{--r:#e10600;--bg:#0a0a0b;--p:#17171a;--t:#fff;--m:#9a9aa2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-section{display:none;min-height:100vh;padding:20px;max-width:640px;margin:auto}section.on{display:block}
+section{display:none;min-height:100vh;min-height:100svh;padding:20px;max-width:640px;margin:auto}section.on{display:block}
 h1{font:900 clamp(3rem,16vw,6rem)/.9 Impact,system-ui;letter-spacing:2px;margin:.3em 0 0;text-shadow:0 0 30px #e1060088;animation:gl 3s infinite}
 @keyframes gl{50%{text-shadow:3px 0 var(--r),-3px 0 #fff4}}
 .tag{color:var(--r);font-weight:800;letter-spacing:.5em;margin:0 0 12px}
 .ring{width:140px;height:140px;border:4px solid var(--r);border-radius:50%;margin:30px auto 0;animation:sh 4s infinite ease-in-out;box-shadow:0 0 30px var(--r)}
 @keyframes sh{0%{transform:scale(1.6);opacity:.3}100%{transform:scale(.4);opacity:1}}
-button,input,select{font:inherit;border-radius:10px;border:1px solid #333;background:var(--p);color:var(--t);padding:14px;width:100%;margin:6px 0}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #333;background:var(--p);color:var(--t);padding:14px;width:100%;min-height:48px;margin:6px 0}
 button{cursor:pointer;font-weight:800;text-transform:uppercase;letter-spacing:1px;transition:.2s}button:active{transform:scale(.97)}
-button.red{background:var(--r);border-color:var(--r)}button.ghost{background:none}button.sm{width:auto;padding:8px 12px;margin:2px}
+button.red{background:var(--r);border-color:var(--r)}button.ghost{background:none}button.sm{width:auto;min-height:44px;padding:8px 12px;margin:2px}
 label{display:block;color:var(--m);font-size:.85rem;margin-top:10px}
 .cards div{background:var(--p);border-inline-start:4px solid var(--r);padding:12px;margin:10px 0;border-radius:8px}
-.lang{position:fixed;top:8px;inset-inline-end:8px;z-index:900;display:flex}.lang button{width:auto;padding:6px 9px;margin:2px;font-size:.75rem}
+.lang{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline-end:max(8px,env(safe-area-inset-right));z-index:900;display:flex}.lang button{width:auto;min-height:44px;padding:6px 9px;margin:2px;font-size:.75rem}
 #toast{position:fixed;top:50px;left:50%;transform:translateX(-50%);background:var(--r);padding:12px 18px;border-radius:10px;z-index:2000;font-weight:700;display:none;max-width:90%;text-align:center}
-.map{height:300px;border-radius:12px;direction:ltr;border:1px solid #333}#map{height:100vh;position:fixed;inset:0;border-radius:0;border:0}
+.map{height:300px;border-radius:12px;direction:ltr;border:1px solid #333}#map{height:100vh;height:100dvh;position:fixed;inset:0;border-radius:0;border:0}
 .pl{display:flex;justify-content:space-between;background:var(--p);padding:10px 14px;border-radius:8px;margin:4px 0}
 .big{font:900 3rem Impact,monospace;letter-spacing:.2em;color:var(--r);text-align:center}
-#hud{position:fixed;top:0;left:0;right:0;z-index:800;background:linear-gradient(#000e,#0000);padding:44px 10px 20px;display:flex;justify-content:space-around;text-align:center;pointer-events:none}
+#hud{position:fixed;top:0;left:0;right:0;z-index:800;background:linear-gradient(#000e,#0000);padding:calc(44px + env(safe-area-inset-top)) 10px 20px;display:flex;justify-content:space-around;text-align:center;pointer-events:none}
 #hud b{display:block;font:900 1.6rem Impact,monospace}#hud small{color:var(--m)}
 #dock{position:fixed;bottom:0;left:0;right:0;z-index:800;background:#000d;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-height:55vh;overflow:auto}
 #dock .row{display:flex;gap:6px}#dock .row button{margin:3px 0;padding:10px;font-size:.75rem}
@@ -31,6 +31,17 @@ label{display:block;color:var(--m);font-size:.85rem;margin-top:10px}
 #out{display:none;background:#e1060033;border:1px solid var(--r);padding:8px;border-radius:8px;margin-bottom:6px;font-weight:700}
 .mc{background:var(--p);border:1px solid var(--r);border-radius:10px;padding:10px;margin:6px 0}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #222;text-align:start}
+@media(max-width:480px){
+ section{padding:16px}
+ #home{padding-top:64px}
+ #dock{padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left))}
+ #dock>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #dock>.row button{width:100%;min-width:0;min-height:48px;margin:0;padding:10px 6px;font-size:.7rem}
+ #hud{padding-right:6px;padding-left:6px}
+ #hud b{font-size:1.35rem}
+ #hud small{font-size:.7rem}
+ #city{min-width:0}
+}
 </style></head><body>
 <div id="toast"></div>
 <div class="lang"><button onclick="setL(0)">FR</button><button onclick="setL(1)">EN</button><button onclick="setL(2)">עב</button></div>
