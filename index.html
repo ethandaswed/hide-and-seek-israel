@@ -50,10 +50,12 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
  <label data-i="city"></label><div style="display:flex;gap:6px"><input id="city"><button class="sm" onclick="searchCity()" data-i="search"></button></div>
  <p style="color:var(--m);font-size:.85rem" data-i="tap2map"></p><div id="cmap" class="map"></div>
  <label><span data-i="radius"></span>: <b id="radv">800 m</b></label><input id="rad" type="range" min="200" max="3000" step="50" value="800" oninput="setRad()">
- <label data-i="hunters"></label><input id="nh" type="number" min="1" max="10" value="1">
- <label data-i="hiders"></label><input id="nx" type="number" min="1" max="30" value="4">
+ <label data-i="hunters"></label><input id="nh" type="number" min="1" max="10" value="2">
+ <label data-i="hiders"></label><input id="nx" type="number" min="1" max="40" value="8">
  <label data-i="dur"></label><input id="dur" type="number" min="8" max="120" value="20">
  <label data-i="head"></label><input id="hs" type="number" min="10" max="600" value="90">
+ <label data-i="shrink"></label><input id="sh" type="number" min="60" max="900" value="240">
+ <label data-i="mode"></label><select id="md"><option value="classic" data-i="m_c"></option><option value="powers" data-i="m_p"></option></select>
  <button class="red" onclick="ask(createGame)" data-i="create"></button>
 </section>
 
@@ -81,6 +83,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
   <div id="hider"><small data-i="yourcode"></small><div class="big" id="ec" style="font-size:2rem"></div>
    <div class="mc" id="mis"></div></div>
   <div id="hunter"><div class="row"><input id="fc" placeholder="" inputmode="numeric" style="margin:3px 0"><button class="red" onclick="found()" data-i="found"></button></div></div>
+  <div id="pw" style="display:none"><button class="red" id="pwb" onclick="usePower()"></button></div>
   <div class="row"><button onclick="toggleShare()" id="shb"></button><button onclick="sosm.style.display='flex'" style="background:#900" data-i="sos"></button><button class="ghost" onclick="leave()" data-i="leave"></button><button class="ghost" id="stopb" onclick="sb.rpc('end_game',{p_game:gid})" data-i="stop"></button></div>
  </div>
  <div id="lock"><p data-i="locked"></p><div class="big" id="lockt"></div></div>
@@ -89,7 +92,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 <section id="end">
  <h1 style="font-size:3rem" data-i="results"></h1><h2 id="win" style="color:var(--r)"></h2>
  <p id="best"></p><div style="overflow:auto"><table id="rank"></table></div>
- <button class="red" onclick="location.href=location.pathname" data-i="back"></button>
+ <button class="red" onclick="delete localStorage.g;location.href=location.pathname" data-i="back"></button>
 </section>
 
 <div id="consent" class="modal"><p data-i="consent"></p><button class="red" onclick="consent.style.display='none';localStorage.ok=1;pend&&pend()" data-i="accept"></button></div>
@@ -106,6 +109,12 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let LG=+localStorage.l||0,uid,gid,G,P=[],me,ch,pos,sharing=true,cur,pend,cm,cc,cen,gm,zc,nc,mk,hc,warned=-1,drad=0,M={},stayT=0,taps=[],lastUp=0,lastChk=0,watch,hint;
 const T={
+shrink:["Intervalle de rétrécissement (s)","Shrink interval (s)","מרווח הצטמצמות (שנ')"],mode:["Mode de jeu","Game mode","מצב משחק"],
+m_c:["Classique","Classic","קלאסי"],m_p:["Pouvoirs (radar, drone…)","Powers (radar, drone…)","כוחות (מכ״ם, רחפן…)"],
+usebtn:["Utilise le bouton Quitter","Use the Leave button","השתמש בכפתור יציאה"],nosig:["Aucun signal","No signal","אין אות"],
+hint5:["Zone approximative des cachés (5 s)","Approximate hiders area (5 s)","אזור משוער של המסתתרים (5 שנ')"],
+near:["cachés à moins de 120 m","hiders within 120 m","מסתתרים בטווח 120 מ'"],
+p_radar:["Radar","Radar","מכ״ם"],p_drone:["Drone","Drone","רחפן"],p_scan:["Scan chasseurs","Hunter scan","סריקת ציידים"],p_shield:["Bouclier 15 s","Shield 15s","מגן 15 שנ'"],
 sub:["Le Battle Royale du cache-cache, en vrai.","Real-life battle royale hide & seek.","מחבואים בסגנון באטל רויאל, במציאות."],
 create:["Créer une partie","Create a game","צור משחק"],join:["Rejoindre une partie","Join a game","הצטרף למשחק"],how:["Comment jouer ?","How to play?","איך משחקים?"],
 r1:["🎯 Chasseurs contre joueurs cachés, en extérieur.","🎯 Hunters vs hiders, outdoors.","🎯 ציידים נגד מסתתרים, בחוץ."],
@@ -140,7 +149,7 @@ const t=k=>T[k]?T[k][LG]:k;
 function setL(i){LG=i;localStorage.l=i;document.documentElement.lang=['fr','en','he'][i];document.documentElement.dir=i==2?'rtl':'ltr';
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('fc').placeholder='00000';if(G)render(true)}
 function toast(m,ms=3000){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',ms)}
-function show(id){cur=id;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));scrollTo(0,0);if(id=='create')initCMap()}
+function show(id,np){cur=id;if(!np&&history.state?.s!=id)history.pushState({s:id},'');document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));scrollTo(0,0);if(id=='create')initCMap()}
 const fmt=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km';
 const mm=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function dist(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)*r/2);return R*Math.hypot(x,y)}
@@ -157,7 +166,7 @@ async function searchCity(){const q=$('city').value;if(!q)return;
  if(r[0]){cm.setView([+r[0].lat,+r[0].lon],14);cen=L.latLng(+r[0].lat,+r[0].lon);if(cc)cc.setLatLng(cen);else cc=L.circle(cen,{radius:+$('rad').value,color:'#e10600'}).addTo(cm)}}catch(e){toast(e.message)}}
 const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 async function createGame(){if(!cen)return toast(t('need'));const code=gen();
- const {error}=await sb.from('games').insert({code,name:$('gname').value||'Hide & Seek',city:$('city').value,lat:cen.lat,lng:cen.lng,radius:+$('rad').value,hunters:+$('nh').value,hiders:+$('nx').value,duration_min:+$('dur').value,head_start_sec:+$('hs').value});
+ const {error}=await sb.from('games').insert({code,name:$('gname').value||'Hide & Seek',city:$('city').value,lat:cen.lat,lng:cen.lng,radius:+$('rad').value,hunters:+$('nh').value,hiders:+$('nx').value,duration_min:+$('dur').value,head_start_sec:+$('hs').value,shrink_sec:+$('sh').value,mode:$('md').value});
  if(error)return toast(error.message);joinCode(code,$('pname').value)}
 async function joinCode(code,name){const {data,error}=await sb.rpc('join_game',{p_code:code,p_name:name||'Player'+(Math.random()*99|0)});
  if(error)return toast(error.message);localStorage.g=data;enter(data)}
@@ -194,14 +203,15 @@ function roleUI(){const h=me.role=='hider';$('role').textContent=!me.alive?t('de
  $('stopb').style.display=G.host==uid?'block':'none';$('shb').textContent='📡 '+t('share')+(sharing?' ON':' OFF');
  $('al').textContent=P.filter(p=>p.role=='hider'&&p.alive).length}
 function toggleShare(){sharing=!sharing;if(!sharing)sb.from('positions').delete().eq('player_id',me.id);roleUI()}
-function zone(){const el=(Date.now()-new Date(G.started_at))/1000,ph=Math.floor(el/240),r=n=>Math.max(30,G.radius*Math.pow(.7,n));return{el,ph,r:r(ph),nr:r(ph+1),next:240-el%240}}
+function zone(){const el=(Date.now()-new Date(G.started_at))/1000,ph=Math.floor(el/(G.shrink_sec||240)),r=n=>Math.max(30,G.radius*Math.pow(.7,n));return{el,ph,r:r(ph),nr:r(ph+1),next:(G.shrink_sec||240)-el%(G.shrink_sec||240)}}
 function loop(){if(!G||G.status!='running'||cur!='game')return;const z=zone(),now=Date.now();
  drad+=(z.r-drad)*.12;zc.setRadius(drad);nc.setRadius(z.nr);
  $('tl').textContent=mm(G.duration_min*60-z.el);$('nx2').textContent=mm(z.next);
  if(z.next<=30&&warned!=z.ph){warned=z.ph;toast(t('warn'),5000);navigator.vibrate?.([300,100,300])}
  let outside=false;if(pos){const d=dist(pos.lat,pos.lng,G.lat,G.lng);outside=d>z.r;$('edge').textContent=(outside?'+':'')+fmt(Math.abs(z.r-d))+' ↔'}
  $('out').style.display=outside&&me.alive?'block':'none';
- const lk=me.role=='hunter'&&z.el<G.head_start_sec;$('lock').style.display=lk?'flex':'none';$('lockt').textContent=mm(G.head_start_sec-z.el);
+ const lk=me.role=='hunter'&&z.el<G.head_start_sec;$('lock').style.display=lk?'flex':'none';$('lockt').textContent=mm(G.head_start_sec-z.el);pwUI();
+ if(me.role=='hunter'&&me.alive&&!lk&&!window.sh1&&z.el<G.head_start_sec+20){window.sh1=1;startHint()}
  if(pos&&sharing&&now-lastUp>4000&&me.alive){lastUp=now;sb.from('positions').upsert({player_id:me.id,game_id:gid,role:me.role,lat:pos.lat,lng:pos.lng,updated_at:new Date().toISOString()})}
  if(now-lastChk>5000){lastChk=now;sb.rpc('check_end',{p_game:gid})}
  if(me.role=='hider'&&me.alive)missions(z)}
@@ -225,6 +235,14 @@ async function complete(){if(M.done||Date.now()<(M.w2||0))return;M.w2=Date.now()
 async function getHint(){const {data}=await sb.rpc('hunter_hint',{p_game:gid});if(!data)return toast(t('nohint'));
  if(hc)gm.removeLayer(hc);hc=L.circle([data.lat,data.lng],{radius:300,color:'#ff7a00',dashArray:'4 6'}).addTo(gm);setTimeout(()=>hc&&gm.removeLayer(hc),30000)}
 
+// ---------- Indice de lancement + pouvoirs ----------
+const PW={radar:'📡',drone:'🚁',scan:'🛰',shield:'🛡'};
+function drawArea(d,col){if(hc)gm.removeLayer(hc);const c=hc=L.circle([d.lat,d.lng],{radius:d.r,color:col,fillOpacity:.2,dashArray:'4 6'}).addTo(gm);setTimeout(()=>gm.hasLayer(c)&&gm.removeLayer(c),d.sec*1000)}
+async function startHint(){const {data}=await sb.rpc('start_hint',{p_game:gid});if(!data)return toast(t('nosig'));drawArea(data,'#ff0000');gm.setView([data.lat,data.lng],16);toast('📡 '+t('hint5'),5000)}
+function pwUI(){const b=$('pw');if(G.mode!='powers'||!me.ability||!me.alive){b.style.display='none';return}b.style.display='block';
+ const cd=Math.ceil(90-(Date.now()-new Date(me.power_at||0))/1000),p=$('pwb');p.textContent=PW[me.ability]+' '+t('p_'+me.ability)+(cd>0?' · '+cd+'s':'');p.disabled=cd>0}
+async function usePower(){const {data,error}=await sb.rpc('use_power',{p_game:gid});if(!data)return toast(error?error.message:t('nosig'));
+ if(data.kind=='drone')toast('🚁 '+data.count+' '+t('near'),6000);else if(data.kind=='shield')toast('🛡 '+t('p_shield'),4000);else drawArea(data,'#ff7a00');navigator.vibrate?.(100);load()}
 // ---------- Chasse ----------
 async function found(){const c=$('fc').value.trim();if(!c)return;const {data}=await sb.rpc('eliminate',{p_game:gid,p_code:c});$('fc').value='';toast(t(data||'invalid'))}
 
@@ -238,6 +256,8 @@ function endGame(){show('end');navigator.geolocation.clearWatch(watch);clearInte
  const tb=$('rank');tb.innerHTML='<tr><th>#</th><th></th><th>'+t('surv')+'</th><th>'+t('mis')+'</th><th>'+t('pts')+'</th></tr>';
  rows.forEach((r,i)=>{const tr=tb.insertRow();[i+1,(r.role=='hunter'?'🔫 ':'🕶 ')+r.name,mm(r.s),r.missions,r.tot].forEach(v=>tr.insertCell().textContent=v)})}
 
+addEventListener('popstate',e=>{if(cur=='lobby'||cur=='game'){history.pushState({s:cur},'');return toast(t('usebtn'))}
+ if(cur=='end')delete localStorage.g;show(e.state?.s||'home',true)});
 // ---------- Init ----------
 (async()=>{setL(LG);
  let {data:{session}}=await sb.auth.getSession();if(!session){session=(await sb.auth.signInAnonymously()).data.session}
