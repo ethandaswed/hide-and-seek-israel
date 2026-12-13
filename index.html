@@ -57,12 +57,31 @@ input,select{border-radius:12px;background:#111114cc;border-color:#2a2a30}input:
 #toast{background:#c40500f0;backdrop-filter:blur(8px);box-shadow:0 8px 30px #000a;border:1px solid #ffffff33}
 .leaflet-container{background:#0c0c10}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.55)}
 .cloaked #dock{box-shadow:0 0 30px 6px #8a2be2 inset}.lang button{background:#000a;border-radius:99px}
+/* ===== 3D ===== */
+.scene{perspective:700px;height:210px;display:grid;place-items:center;animation:shr 4s ease-in-out infinite alternate}
+@keyframes shr{from{transform:scale(1.2)}to{transform:scale(.75)}}
+.orb{width:150px;height:150px;position:relative;transform-style:preserve-3d;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotateX(18deg) rotateY(360deg)}}
+.orb i{position:absolute;inset:0;border:4px solid var(--r);border-radius:50%;box-shadow:0 0 25px #e10600aa,inset 0 0 25px #e1060066}
+.orb i:nth-child(2){transform:rotateY(60deg)}.orb i:nth-child(3){transform:rotateY(120deg)}
+.orb b{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff;box-shadow:0 0 30px 10px var(--r)}
+@keyframes in{from{opacity:0;transform:perspective(900px) rotateX(14deg) translateY(30px)}}
+@keyframes fx{0%{opacity:0;transform:perspective(700px) scale(.2) rotateY(-180deg)}40%{opacity:1;transform:perspective(700px) scale(1.1) rotateY(0)}100%{opacity:0;transform:perspective(700px) scale(1.8) rotateY(180deg) translateZ(200px)}}
+@keyframes fly{0%{opacity:0;transform:perspective(600px) translateX(-60vw) translateZ(-300px) rotateY(-50deg) rotateZ(-10deg)}30%,70%{opacity:1}100%{opacity:0;transform:perspective(600px) translateX(60vw) translateZ(200px) rotateY(50deg) rotateZ(10deg)}}
+@keyframes rip{0%{transform:perspective(400px) rotateX(55deg) scale(.1);opacity:1}100%{transform:perspective(400px) rotateX(55deg) scale(1);opacity:0}}
+@keyframes pop{from{opacity:0;transform:perspective(600px) rotateX(90deg) scale(.6)}}
+#win{animation:pop .9s cubic-bezier(.2,1.4,.4,1)}
+#hud>div{transform:perspective(500px) rotateX(16deg)}
+.cards div{transition:transform .3s}.cards div:hover{transform:perspective(600px) rotateY(-7deg) translateZ(12px)}
+button:hover{transform:perspective(500px) translateY(-2px) rotateX(8deg)}
+.big{text-shadow:0 1px 0 #8a0400,0 2px 0 #8a0400,0 3px 0 #6a0300,0 4px 0 #4a0200,0 8px 14px #000}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style></head><body>
 <div id="toast"></div><div id="fx"></div>
 <div class="lang"><button onclick="setL(0)">FR</button><button onclick="setL(1)">EN</button><button onclick="setL(2)">עב</button></div>
 
 <section id="home" class="on">
- <div class="ring"></div><h1>HIDE<br>&amp; SEEK</h1><p class="tag">ISRAEL</p><p data-i="sub"></p>
+ <div class="scene"><div class="orb"><i></i><i></i><i></i><b></b></div></div><h1>HIDE<br>&amp; SEEK</h1><p class="tag">ISRAEL</p><p data-i="sub"></p>
  <button class="red" onclick="show('create')" data-i="create"></button>
  <button onclick="show('join')" data-i="join"></button>
  <button class="ghost" onclick="rules.scrollIntoView({behavior:'smooth'})" data-i="how"></button>
