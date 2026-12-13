@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HIDE &amp; SEEK ISRAEL</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&family=Rajdhani:wght@500;700&display=swap">
 <style>
 :root{--r:#e10600;--bg:#0a0a0b;--p:#17171a;--t:#fff;--m:#9a9aa2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -31,8 +32,33 @@ label{display:block;color:var(--m);font-size:.85rem;margin-top:10px}
 #out{display:none;background:#e1060033;border:1px solid var(--r);padding:8px;border-radius:8px;margin-bottom:6px;font-weight:700}
 .mc{background:var(--p);border:1px solid var(--r);border-radius:10px;padding:10px;margin:6px 0}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #222;text-align:start}
+#fx{position:fixed;inset:0;z-index:1800;display:none;align-items:center;justify-content:center;pointer-events:none;font-size:30vw}
+#fx.on{display:flex;animation:fx 1.1s ease-out forwards}
+@keyframes fx{0%{opacity:0;transform:scale(.2) rotate(-20deg);background:#e1060055}40%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.8)}}
+#fx.fly{font-size:22vw;animation:fly 1.6s ease-in-out forwards}
+@keyframes fly{0%{opacity:0;transform:translateX(-60vw) rotate(-12deg)}30%,70%{opacity:1}100%{opacity:0;transform:translateX(60vw) rotate(12deg)}}
+.sweep{border:3px solid;border-radius:50%;animation:rip 1.4s ease-out infinite}
+@keyframes rip{0%{transform:scale(.1);opacity:1}100%{transform:scale(1);opacity:0}}
+.shielded #dock{box-shadow:0 0 30px 6px #2a8cff inset;animation:sg 1s infinite alternate}
+@keyframes sg{to{box-shadow:0 0 55px 14px #2a8cff inset}}
+body{background:radial-gradient(ellipse at 50% -10%,#3a0507 0,#0a0a0b 55%) fixed,#0a0a0b;font-family:Rajdhani,system-ui,sans-serif;font-size:18px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(circle at 50% 20%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 20%,#000,transparent 75%)}
+section.on{animation:in .4s ease}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1,.big,#hud b{font-family:Orbitron,Impact,sans-serif}
+h1{background:linear-gradient(#fff,#ff6b6b 70%,#e10600);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #e1060088)}
+.ring{position:relative}.ring::before,.ring::after{content:"";position:absolute;inset:-28px;border:2px solid #e1060066;border-radius:50%}.ring::after{inset:-56px;border-color:#e1060033}
+button{border-radius:14px;border:1px solid #ffffff1a;background:linear-gradient(180deg,#1f1f24,#141417);box-shadow:0 2px 0 #000}
+button.red{background:linear-gradient(180deg,#ff2a1f,#b80500);border:0;box-shadow:0 0 22px #e1060066,inset 0 1px 0 #ffffff44}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+input,select{border-radius:12px;background:#111114cc;border-color:#2a2a30}input:focus,select:focus{outline:0;border-color:var(--r);box-shadow:0 0 0 3px #e1060033}
+.cards div,.pl,.mc{background:#ffffff0a;backdrop-filter:blur(8px);border:1px solid #ffffff12}
+#hud{background:none}#hud>div{background:#000a;backdrop-filter:blur(8px);border:1px solid #ffffff1a;border-radius:14px;padding:6px 14px;box-shadow:0 0 14px #e1060033}
+#dock{background:#0b0b0df2;backdrop-filter:blur(10px);border-top:2px solid var(--r);border-radius:18px 18px 0 0}
+#toast{background:#c40500f0;backdrop-filter:blur(8px);box-shadow:0 8px 30px #000a;border:1px solid #ffffff33}
+.leaflet-container{background:#0c0c10}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.55)}
+.cloaked #dock{box-shadow:0 0 30px 6px #8a2be2 inset}.lang button{background:#000a;border-radius:99px}
 </style></head><body>
-<div id="toast"></div>
+<div id="toast"></div><div id="fx"></div>
 <div class="lang"><button onclick="setL(0)">FR</button><button onclick="setL(1)">EN</button><button onclick="setL(2)">עב</button></div>
 
 <section id="home" class="on">
@@ -83,8 +109,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
   <div id="hider"><small data-i="yourcode"></small><div class="big" id="ec" style="font-size:2rem"></div>
    <div class="mc" id="mis"></div></div>
   <div id="hunter"><div class="row"><input id="fc" placeholder="" inputmode="numeric" style="margin:3px 0"><button class="red" onclick="found()" data-i="found"></button></div></div>
-  <div id="pw" style="display:none"><button class="red" id="pwb" onclick="usePower()"></button></div>
+  <div id="pw" style="display:none"><button class="red" id="pwb" onclick="usePower()"></button><small id="pwd" style="color:var(--m);display:block"></small></div>
   <div class="row"><button onclick="toggleShare()" id="shb"></button><button onclick="sosm.style.display='flex'" style="background:#900" data-i="sos"></button><button class="ghost" onclick="leave()" data-i="leave"></button><button class="ghost" id="stopb" onclick="sb.rpc('end_game',{p_game:gid})" data-i="stop"></button></div>
+  <small id="gpsnote" data-i="gpsnote" style="color:var(--m);display:block;margin-top:4px"></small>
  </div>
  <div id="lock"><p data-i="locked"></p><div class="big" id="lockt"></div></div>
 </section>
@@ -109,12 +136,28 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let LG=+localStorage.l||0,uid,gid,G,P=[],me,ch,pos,sharing=true,cur,pend,cm,cc,cen,gm,zc,nc,mk,hc,warned=-1,drad=0,M={},stayT=0,taps=[],lastUp=0,lastChk=0,watch,hint;
 const T={
+near:["adversaire(s) proche(s)","opponent(s) nearby","יריבים בקרבת מקום"],
+p_radar:["Radar — zone floue de l'équipe adverse (6 s)","Radar — fuzzy area of the other team (6 s)","מכ״ם — אזור משוער של הקבוצה השנייה (6 שנ')"],
+p_mega:["Méga radar — grande zone, 8 s","Mega radar — wide area, 8 s","מכ״ם־על — אזור רחב, 8 שנ'"],
+p_precision:["Radar précis — petite zone, 4 s","Precision radar — small area, 4 s","מכ״ם מדויק — אזור קטן, 4 שנ'"],
+p_long:["Radar long — zone affichée 10 s","Long radar — area shown 10 s","מכ״ם ארוך — אזור 10 שנ'"],
+p_drone:["Drone — adversaires à moins de 120 m","Drone — opponents within 120 m","רחפן — יריבים ברדיוס 120 מ'"],
+p_bigdrone:["Gros drone — adversaires à moins de 250 m","Big drone — opponents within 250 m","רחפן גדול — יריבים ברדיוס 250 מ'"],
+p_sonar:["Sonar — distance et direction du plus proche","Sonar — distance and direction of the nearest","סונאר — מרחק וכיוון של הקרוב ביותר"],
+p_sector:["Secteurs — adversaires au N, E, S, O","Sectors — opponents N, E, S, W","סקטורים — יריבים בצפון, מזרח, דרום, מערב"],
+p_peek:["Vision — montre la zone 2 phases plus tard","Foresight — shows the zone 2 phases ahead","חזון — מראה את האזור בעוד 2 שלבים"],
+p_boost:["Chance — +30 points","Luck — +30 points","מזל — +30 נקודות"],
+p_shield:["Bouclier — protégé 15 s","Shield — protected 15 s","מגן — מוגן 15 שנ'"],
+p_ironwall:["Mur de fer — protégé 25 s","Iron wall — protected 25 s","חומת ברזל — מוגן 25 שנ'"],
+p_cloak:["Invisible — radars aveugles 20 s","Cloak — invisible to radars 20 s","הסוואה — בלתי נראה למכ״מים 20 שנ'"],
+gpsnote:["Ma position : ton GPS sert aux missions et aux pouvoirs. Les chasseurs ne voient jamais ta position exacte. Tu peux la couper à tout moment.","My location: your GPS powers missions and abilities. Hunters never see your exact position. You can switch it off anytime.","המיקום שלי: ה-GPS משמש למשימות ולכוחות. הציידים לא רואים את המיקום המדויק שלך. אפשר לכבות בכל רגע."],
+gpson:["Position partagée ✅ missions et pouvoirs actifs","Location shared ✅ missions and abilities on","המיקום משותף ✅ משימות וכוחות פעילים"],
+gpsoff:["Position coupée ⛔ missions et pouvoirs désactivés","Location off ⛔ missions and abilities disabled","המיקום כבוי ⛔ משימות וכוחות מושבתים"],
+gpswait:["⏳ Recherche du GPS…","⏳ Finding GPS…","⏳ מחפש GPS…"],
 shrink:["Intervalle de rétrécissement (s)","Shrink interval (s)","מרווח הצטמצמות (שנ')"],mode:["Mode de jeu","Game mode","מצב משחק"],
 m_c:["Classique","Classic","קלאסי"],m_p:["Pouvoirs (radar, drone…)","Powers (radar, drone…)","כוחות (מכ״ם, רחפן…)"],
 usebtn:["Utilise le bouton Quitter","Use the Leave button","השתמש בכפתור יציאה"],nosig:["Aucun signal","No signal","אין אות"],
 hint5:["Zone approximative des cachés (5 s)","Approximate hiders area (5 s)","אזור משוער של המסתתרים (5 שנ')"],
-near:["cachés à moins de 120 m","hiders within 120 m","מסתתרים בטווח 120 מ'"],
-p_radar:["Radar","Radar","מכ״ם"],p_drone:["Drone","Drone","רחפן"],p_scan:["Scan chasseurs","Hunter scan","סריקת ציידים"],p_shield:["Bouclier 15 s","Shield 15s","מגן 15 שנ'"],
 sub:["Le Battle Royale du cache-cache, en vrai.","Real-life battle royale hide & seek.","מחבואים בסגנון באטל רויאל, במציאות."],
 create:["Créer une partie","Create a game","צור משחק"],join:["Rejoindre une partie","Join a game","הצטרף למשחק"],how:["Comment jouer ?","How to play?","איך משחקים?"],
 r1:["🎯 Chasseurs contre joueurs cachés, en extérieur.","🎯 Hunters vs hiders, outdoors.","🎯 ציידים נגד מסתתרים, בחוץ."],
@@ -135,7 +178,7 @@ found:["Joueur trouvé","Found him","מצאתי"],locked:["Les cachés se dépla
 locked2:["Les cachés se déplacent…","Hiders are moving…","המסתתרים זזים…"],
 ok:["Joueur éliminé !","Player eliminated!","שחקן הודח!"],invalid:["Code invalide","Invalid code","קוד שגוי"],shield:["Joueur protégé","Player shielded","השחקן מוגן"],early:["Chasse pas encore ouverte","Hunt not open yet","הציד טרם נפתח"],
 warn:["⚠ La zone rétrécit dans 30 s !","⚠ Zone shrinks in 30s!","⚠ האזור מצטמצם בעוד 30 שנ'!"],
-hr:["CHASSEUR","HUNTER","צייד"],xr:["CACHÉ","HIDDEN","מסתתר"],dead:["ÉLIMINÉ","ELIMINATED","הודחת"],share:["GPS","GPS","GPS"],
+hr:["CHASSEUR","HUNTER","צייד"],xr:["CACHÉ","HIDDEN","מסתתר"],dead:["ÉLIMINÉ","ELIMINATED","הודחת"],share:["Ma position","My location","המיקום שלי"],
 mreach:["Atteins le point marqué (25 m)","Reach the marked point (25 m)","הגע לנקודה (25 מ')"],mstay:["Reste 30 s près du point marqué","Stay 30 s near the marked point","הישאר 30 שנ' ליד הנקודה"],
 mtap:["Défi : 20 taps en 8 s","Challenge: 20 taps in 8s","אתגר: 20 לחיצות ב-8 שנ'"],tap:["TAPE !","TAP!","לחץ!"],mission:["Mission","Mission","משימה"],
 done:["Mission réussie !","Mission complete!","משימה הושלמה!"],p50:["+50 pts","+50 pts","+50 נק'"],p100:["+100 pts","+100 pts","+100 נק'"],hint:["Indice chasseurs","Hunter hint","רמז על ציידים"],shieldr:["Protection 20 s","Shield 20s","הגנה 20 שנ'"],
@@ -174,14 +217,14 @@ function copyLink(){const u=location.origin+location.pathname+'?c='+G.code;navig
 
 // ---------- Temps réel ----------
 async function load(){const [g,p]=await Promise.all([sb.from('games').select().eq('id',gid).single(),sb.from('players').select().eq('game_id',gid)]);
- if(!g.data)return;G=g.data;P=p.data||[];const was=me&&me.alive;me=P.find(x=>x.user_id==uid);if(was&&me&&!me.alive&&G.status=='running'){toast('☠ '+t('dead'),6000);navigator.vibrate?.([500,200,500])}render()}
+ if(!g.data)return;G=g.data;P=p.data||[];const was=me&&me.alive;me=P.find(x=>x.user_id==uid);if(was&&me&&!me.alive&&G.status=='running'){fx('☠');toast('☠ '+t('dead'),6000);navigator.vibrate?.([500,200,500])}render()}
 async function enter(id){gid=id;await load();if(!me){delete localStorage.g;return show('home')}
  if(ch)sb.removeChannel(ch);
  ch=sb.channel('g'+id).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+id},load)
   .on('postgres_changes',{event:'*',schema:'public',table:'players',filter:'game_id=eq.'+id},load).subscribe();
  clearInterval(window.tk);window.tk=setInterval(loop,250);clearInterval(window.pl);window.pl=setInterval(load,6000)}
 function render(force){if(!G)return;
- if(G.status=='lobby'){if(cur!='lobby')show('lobby');$('lname').textContent=G.name+(G.city?' · '+G.city:'');$('lcode').textContent=G.code;$('lcount').textContent=P.length+'/'+(G.hunters+G.hiders);
+ if(G.status=='lobby'){if(cur!='lobby')show('lobby');$('lname').textContent=G.name+(G.city?' · '+G.city:'')+(G.mode=='powers'?' ⚡':'');$('lcode').textContent=G.code;$('lcount').textContent=P.length+'/'+(G.hunters+G.hiders);
   $('lpl').innerHTML=P.map(p=>'<div class="pl"><span></span>'+(p.user_id==G.host?'👑':'')+'</div>').join('');$('lpl').querySelectorAll('span').forEach((s,i)=>s.textContent=P[i].name);
   $('startb').style.display=G.host==uid?'block':'none'}
  else if(G.status=='running'){if(cur!='game')beginGame();roleUI()}
@@ -190,7 +233,7 @@ async function startGame(){if(P.length<2)return toast('2+');const {error}=await 
 async function leave(){await sb.rpc('leave_game',{p_game:gid});delete localStorage.g;navigator.geolocation.clearWatch(watch);clearInterval(window.tk);location.href=location.pathname}
 
 // ---------- Partie ----------
-function beginGame(){show('game');navigator.wakeLock?.request('screen').catch(()=>{});
+function beginGame(){show('game');navigator.wakeLock?.request('screen').catch(()=>{});if(G.mode=='powers'&&me.ability)setTimeout(()=>{fx(PW[me.ability]);toast(PW[me.ability]+' '+t('p_'+me.ability),6000)},800);
  if(!gm){gm=L.map('map',{zoomControl:false}).setView([G.lat,G.lng],16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OSM'}).addTo(gm);
   zc=L.circle([G.lat,G.lng],{radius:G.radius,color:'#e10600',weight:4,fillColor:'#e10600',fillOpacity:.08}).addTo(gm);
   nc=L.circle([G.lat,G.lng],{radius:G.radius*.7,color:'#fff',weight:2,dashArray:'6 8',fill:false}).addTo(gm);drad=G.radius;
@@ -198,19 +241,19 @@ function beginGame(){show('game');navigator.wakeLock?.request('screen').catch(()
  setTimeout(()=>gm.invalidateSize(),100);
  watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};mk.setLatLng(pos)},e=>toast('GPS: '+e.message,6000),{enableHighAccuracy:true,maximumAge:2000});
  if(me.role=='hider')sb.from('secrets').select('code').eq('player_id',me.id).single().then(r=>$('ec').textContent=r.data?.code||'')}
-function roleUI(){const h=me.role=='hider';$('role').textContent=!me.alive?t('dead'):t(h?'xr':'hr');
+function roleUI(){const h=me.role=='hider';$('role').textContent=!me.alive?t('dead'):t(h?'xr':'hr');$('role').style.background=!me.alive?'#555':h?'#2a8cff':'var(--r)';
  $('hider').style.display=h&&me.alive?'block':'none';$('hunter').style.display=!h&&me.alive?'block':'none';
- $('stopb').style.display=G.host==uid?'block':'none';$('shb').textContent='📡 '+t('share')+(sharing?' ON':' OFF');
+ $('stopb').style.display=G.host==uid?'block':'none';$('shb').textContent='📍 '+t('share')+' '+(sharing?'✅':'⛔');
  $('al').textContent=P.filter(p=>p.role=='hider'&&p.alive).length}
-function toggleShare(){sharing=!sharing;if(!sharing)sb.from('positions').delete().eq('player_id',me.id);roleUI()}
+function toggleShare(){sharing=!sharing;if(!sharing)sb.from('positions').delete().eq('player_id',me.id);toast(t(sharing?'gpson':'gpsoff'),4000);roleUI()}
 function zone(){const el=(Date.now()-new Date(G.started_at))/1000,ph=Math.floor(el/(G.shrink_sec||240)),r=n=>Math.max(30,G.radius*Math.pow(.7,n));return{el,ph,r:r(ph),nr:r(ph+1),next:(G.shrink_sec||240)-el%(G.shrink_sec||240)}}
 function loop(){if(!G||G.status!='running'||cur!='game')return;const z=zone(),now=Date.now();
  drad+=(z.r-drad)*.12;zc.setRadius(drad);nc.setRadius(z.nr);
  $('tl').textContent=mm(G.duration_min*60-z.el);$('nx2').textContent=mm(z.next);
- if(z.next<=30&&warned!=z.ph){warned=z.ph;toast(t('warn'),5000);navigator.vibrate?.([300,100,300])}
+ if(z.next<=30&&warned!=z.ph){warned=z.ph;fx('🔴');toast(t('warn'),5000);navigator.vibrate?.([300,100,300])}
  let outside=false;if(pos){const d=dist(pos.lat,pos.lng,G.lat,G.lng);outside=d>z.r;$('edge').textContent=(outside?'+':'')+fmt(Math.abs(z.r-d))+' ↔'}
  $('out').style.display=outside&&me.alive?'block':'none';
- const lk=me.role=='hunter'&&z.el<G.head_start_sec;$('lock').style.display=lk?'flex':'none';$('lockt').textContent=mm(G.head_start_sec-z.el);pwUI();
+ const lk=me.role=='hunter'&&z.el<G.head_start_sec;$('lock').style.display=lk?'flex':'none';$('lockt').textContent=mm(G.head_start_sec-z.el);pwUI();$('game').classList.toggle('shielded',new Date(me.shield_until||0)>Date.now());$('game').classList.toggle('cloaked',new Date(me.cloak_until||0)>Date.now());if(!pos)$('edge').textContent=t('gpswait');
  if(me.role=='hunter'&&me.alive&&!lk&&!window.sh1&&z.el<G.head_start_sec+20){window.sh1=1;startHint()}
  if(pos&&sharing&&now-lastUp>4000&&me.alive){lastUp=now;sb.from('positions').upsert({player_id:me.id,game_id:gid,role:me.role,lat:pos.lat,lng:pos.lng,updated_at:new Date().toISOString()})}
  if(now-lastChk>5000){lastChk=now;sb.rpc('check_end',{p_game:gid})}
@@ -236,15 +279,28 @@ async function getHint(){const {data}=await sb.rpc('hunter_hint',{p_game:gid});i
  if(hc)gm.removeLayer(hc);hc=L.circle([data.lat,data.lng],{radius:300,color:'#ff7a00',dashArray:'4 6'}).addTo(gm);setTimeout(()=>hc&&gm.removeLayer(hc),30000)}
 
 // ---------- Indice de lancement + pouvoirs ----------
-const PW={radar:'📡',drone:'🚁',scan:'🛰',shield:'🛡'};
-function drawArea(d,col){if(hc)gm.removeLayer(hc);const c=hc=L.circle([d.lat,d.lng],{radius:d.r,color:col,fillOpacity:.2,dashArray:'4 6'}).addTo(gm);setTimeout(()=>gm.hasLayer(c)&&gm.removeLayer(c),d.sec*1000)}
-async function startHint(){const {data}=await sb.rpc('start_hint',{p_game:gid});if(!data)return toast(t('nosig'));drawArea(data,'#ff0000');gm.setView([data.lat,data.lng],16);toast('📡 '+t('hint5'),5000)}
+const PW={radar:'📡',mega:'🛰',precision:'🎯',long:'⏱',drone:'🚁',bigdrone:'🛸',sonar:'🔊',sector:'🧭',peek:'🔮',boost:'🍀',shield:'🛡',ironwall:'🧱',cloak:'👻'};
+const nm=k=>t('p_'+k).split(' — ')[0],ds=k=>t('p_'+k).split(' — ')[1]||'';
+function fx(e,k){const f=$('fx');f.textContent=e;f.className='';void f.offsetWidth;f.className='on'+(k=='drone'?' fly':'')}
+function drawArea(d,col){if(hc)gm.removeLayer(hc);const c=hc=L.layerGroup().addTo(gm);
+ L.circle([d.lat,d.lng],{radius:d.r,color:col,fillOpacity:.2,dashArray:'4 6'}).addTo(c);
+ const px=Math.max(40,2*d.r/(156543.03*Math.cos(d.lat*Math.PI/180)/Math.pow(2,gm.getZoom())));
+ L.marker([d.lat,d.lng],{interactive:false,icon:L.divIcon({className:'',iconSize:[px,px],iconAnchor:[px/2,px/2],html:'<div class="sweep" style="width:'+px+'px;height:'+px+'px;border-color:'+col+'"></div>'})}).addTo(c);
+ setTimeout(()=>gm.hasLayer(c)&&gm.removeLayer(c),d.sec*1000)}
+async function startHint(){const {data}=await sb.rpc('start_hint',{p_game:gid});if(!data)return toast(t('nosig'));fx('📡');drawArea(data,'#ff0000');gm.setView([data.lat,data.lng],16);toast('📡 '+t('hint5'),5000)}
 function pwUI(){const b=$('pw');if(G.mode!='powers'||!me.ability||!me.alive){b.style.display='none';return}b.style.display='block';
- const cd=Math.ceil(90-(Date.now()-new Date(me.power_at||0))/1000),p=$('pwb');p.textContent=PW[me.ability]+' '+t('p_'+me.ability)+(cd>0?' · '+cd+'s':'');p.disabled=cd>0}
+ const cd=Math.ceil(90-(Date.now()-new Date(me.power_at||0))/1000),p=$('pwb');p.textContent=PW[me.ability]+' '+nm(me.ability)+(cd>0?' · '+cd+'s':'');p.disabled=cd>0;$('pwd').textContent=ds(me.ability)}
 async function usePower(){const {data,error}=await sb.rpc('use_power',{p_game:gid});if(!data)return toast(error?error.message:t('nosig'));
- if(data.kind=='drone')toast('🚁 '+data.count+' '+t('near'),6000);else if(data.kind=='shield')toast('🛡 '+t('p_shield'),4000);else drawArea(data,'#ff7a00');navigator.vibrate?.(100);load()}
+ const k=data.kind;me.power_at=new Date().toISOString();fx(PW[k],k.includes('drone')?'drone':'');
+ if(data.lat!=null)drawArea(data,'#ff7a00');
+ else if(k=='drone'||k=='bigdrone')toast(PW[k]+' '+data.count+' '+t('near')+' ('+data.d+' m)',6000);
+ else if(k=='sonar')toast('🔊 ~'+data.dist+' m · '+data.dir,7000);
+ else if(k=='sector')toast('🧭 N '+data.n+' · E '+data.e+' · S '+data.s+' · W '+data.w,8000);
+ else if(k=='peek'){const z=zone(),r=Math.max(30,G.radius*Math.pow(.7,z.ph+2));if(hc)gm.removeLayer(hc);const c=hc=L.circle([G.lat,G.lng],{radius:r,color:'#ffd400',fill:false,dashArray:'3 7'}).addTo(gm);setTimeout(()=>gm.hasLayer(c)&&gm.removeLayer(c),8000);toast(PW[k]+' '+fmt(r),6000)}
+ else if(k=='boost')toast('🍀 +30 pts',4000);else toast(PW[k]+' '+nm(k),4000);
+ navigator.vibrate?.(100);load()}
 // ---------- Chasse ----------
-async function found(){const c=$('fc').value.trim();if(!c)return;const {data}=await sb.rpc('eliminate',{p_game:gid,p_code:c});$('fc').value='';toast(t(data||'invalid'))}
+async function found(){const c=$('fc').value.trim();if(!c)return;const {data}=await sb.rpc('eliminate',{p_game:gid,p_code:c});$('fc').value='';if(data=='ok')fx('🎯');toast(t(data||'invalid'))}
 
 // ---------- Résultats ----------
 function endGame(){show('end');navigator.geolocation.clearWatch(watch);clearInterval(window.tk);
