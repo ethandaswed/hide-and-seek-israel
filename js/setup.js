@@ -1,5 +1,5 @@
 // Avant la partie : choix de la zone, création, rejoindre, salon.
-let pend,createZone,lobbyZone,zoneOk=false,joined=null,editing=false;
+let pend,createZone,lobbyZone,zoneOk=false,joined=null,rulesSeen=null,autoT=null;
 function ask(cb){if(localStorage.ok)cb();else{pend=cb;$('consent').style.display='flex'}}
 
 // ---------- Zone sur la carte : centre et bord déplaçables ----------
@@ -40,8 +40,9 @@ function bump(id,d){const e=$(id);e.value=Math.min(+e.max,Math.max(+e.min,(+e.va
 const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 const num=id=>{const e=$(id);return Math.min(+e.max,Math.max(+e.min,Math.round(+e.value||+e.min)))};
 async function createGame(){const z=createZone?.get();if(!z)return toast(t('need'));if(!zoneOk){$('zok').scrollIntoView({block:'center'});return toast(t('confirmfirst'))}
+ const md=$('md').value,ex=md=='extract';if(md!='classic'&&num('nh')+num('nx')>10)return toast(t('max10'),5000,'alert');
  const code=gen();fx3d.burst();
- const {error}=await sb.from('games').insert({code,name:$('gname').value||'Hide & Seek',city:$('city').value,lat:z.lat,lng:z.lng,radius:z.radius,hunters:num('nh'),hiders:num('nx'),duration_min:num('dur'),head_start_sec:num('hs'),shrink_sec:num('sh'),mode:$('md').value});
+ const {error}=await sb.from('games').insert({code,name:$('gname').value||'Hide & Seek',city:$('city').value,lat:z.lat,lng:z.lng,radius:z.radius,hunters:num('nh'),hiders:num('nx'),duration_min:ex?30:num('dur'),head_start_sec:num('hs'),shrink_sec:ex?240:num('sh'),mode:ex?'powers':md,...(ex?{extract:true}:{})});
  if(error)return toast(error.message);joinCode(code,$('pname').value)}
 async function joinCode(code,name){name=(name||'').trim()||localStorage.n||'Player'+(Math.random()*99|0);
  const {data,error}=await sb.rpc('join_game',{p_code:code,p_name:name});
@@ -53,34 +54,51 @@ function copyLink(){const u=location.origin+location.pathname+'?c='+G.code;
 const WANT=[null,'hunter','hider'],wantLabel=w=>t(w=='hunter'?'hr':w=='hider'?'xr':'any');
 const isHost=()=>G.host==uid;
 function renderLobby(){
- if(cur!='lobby'){show('lobby');joined=null;editing=false}
- $('lname').textContent=G.name+(G.city?' · '+G.city:'');$('lmode').textContent=t(G.mode=='powers'?'m_p':'m_c');$('lcode').textContent=G.code;$('lcount').textContent=P.length+'/'+(G.hunters+G.hiders);
+ if(cur!='lobby'){show('lobby');joined=null;preview=null}
+ const cap=G.hunters+G.hiders,host=isHost(),mode=G.extract?'extract':G.mode,powers=G.mode=='powers';
+ $('lname').textContent=G.name+(G.city?' · '+G.city:'');$('lmode').textContent=t('opt_mode_'+mode);$('lcode').textContent=G.code;$('lcount').textContent=P.length+'/'+cap;
  const ids=P.map(p=>p.id);
  if(joined)P.filter(p=>!joined.includes(p.id)&&p.user_id!=uid).forEach(p=>toast(p.name+' '+t('joinedg'),2500,'users'));
+ const rm=rule('role_mode'),hm=rule('hero_mode');
  put($('lpl'),[...P].sort((a,b)=>(b.user_id==G.host)-(a.user_id==G.host)||a.name.localeCompare(b.name)).map(p=>{const off=online&&!online.includes(p.user_id);
-  return '<div class="pl'+(joined&&!joined.includes(p.id)?' new':'')+(off?' off':'')+(p.ready?' rdy':'')+'"><i class="dot" title="'+t(off?'offline':'online')+'"></i><span>'+esc(p.name)+(p.user_id==G.host?' <b>👑</b>':'')+'<small>'+t(off?'offline':p.ready?'ready':'notready')+'</small></span>'
-   +'<button class="chip '+(p.want||'')+'" '+(isHost()||p.user_id==uid?'onclick="cycleWant(\''+p.id+'\')"':'disabled')+'>'+wantLabel(p.want)+'</button></div>'}).join(''));
+  const can=rm=='wish'?host||p.user_id==uid:rm=='host'&&host,v=powers&&p.hero&&CH[p.hero];
+  return '<div class="pl'+(joined&&!joined.includes(p.id)?' new':'')+(off?' off':'')+(p.ready?' rdy':'')+'"><i class="dot" title="'+t(off?'offline':'online')+'"></i><span>'+esc(p.name)+(p.user_id==G.host?' <b>👑</b>':'')+'<small>'+t(off?'offline':p.ready?'ready':'notready')+(v?' · '+v.e+' '+v.n:'')+'</small></span>'
+   +(powers&&hm=='host'&&host?'<select class="hsel" aria-label="'+esc(t('pickhero'))+'" onchange="hostHero(\''+p.id+'\',this.value)"><option value="">'+esc(t('atrandom'))+'</option>'+rule('heroes').map(k=>'<option value="'+k+'"'+(p.hero==k?' selected':'')+'>'+CH[k].n+'</option>').join('')+'</select>':'')
+   +(rm=='auto'?'<span class="chip">'+t('atrandom')+'</span>':'<button class="chip '+(p.want||'')+'" '+(can?'onclick="cycleWant(\''+p.id+'\')"':'disabled')+'>'+wantLabel(p.want)+'</button>')+'</div>'}).join(''));
  joined=ids;
- const nh=Math.min(G.hunters,Math.max(0,P.length-1));$('nhv').textContent=G.hunters;$('nxv').textContent=G.hiders;$('teams').textContent=t('now')+' → '+t('hunters')+' : '+nh+' · '+t('hiders')+' : '+(P.length-nh);
- document.querySelectorAll('#lobby .hostonly').forEach(e=>e.style.display=isHost()?'':'none');
- $('herobox').style.display=G.mode=='powers'?'block':'none';
+ $('rolehint').textContent=t('rh_'+rm);
+ document.querySelectorAll('#lobby .hostonly').forEach(e=>e.style.display=host?'':'none');
+ $('lsum').innerHTML=summary();
+ // Les joueurs sont prévenus quand l'organisateur change les règles
+ const sig=JSON.stringify([G.cfg,COLS.map(k=>G[k]),G.extract,G.lat,G.lng]);if(rulesSeen&&rulesSeen[0]==G.id&&rulesSeen[1]!=sig&&!host)toast(t('rules_changed'),3500,'shield');rulesSeen=[G.id,sig];
+ pickerUI();
  const n=P.filter(p=>p.ready).length;
  $('readyb').className='cta'+(me.ready?' done':' red');put($('readyb'),icon(me.ready?'check':'flag')+'<span>'+t(me.ready?'iamready':'setready')+'</span>');
  put($('startb'),icon('play')+'<span>'+t('start')+' ('+n+'/'+P.length+' '+t('readys')+')</span>');$('startb').disabled=P.length<2;
- $('waiting').style.display=isHost()?'none':'';
- showLobbyZone()}
+ $('waiting').style.display=host?'none':'';
+ showLobbyZone();
+ if(host){if(Date.now()-errAt>4000||sig!==renderLobby.sig){renderLobby.sig=sig;refreshErrors()}else errorsUI()}else errorsUI();
+ autoStart(n)}
 function showLobbyZone(){
- const first=!lobbyZone;if(first)lobbyZone=zoneEditor('lmap',()=>{$('lradv').textContent=fmt(lobbyZone.get().radius)});
- if(!editing){const k=[G.lat,G.lng,G.radius].join();lobbyZone.editable(false);if(first||lobbyZone.k!=k){lobbyZone.k=k;lobbyZone.set(G.lat,G.lng,G.radius);lobbyZone.refresh(true)}$('lradv').textContent=fmt(G.radius)}
- put($('editz'),icon(editing?'check':'pin')+'<span>'+t(editing?'zoneconfirm':'zoneedit')+'</span>')}
-async function saveGame(z,h,x){const {error}=await sb.rpc('update_game',{p_game:gid,p_lat:z.lat,p_lng:z.lng,p_radius:z.radius,p_hunters:h,p_hiders:x});if(error)toast(t(error.message));await load()}
-function editZone(){if(!editing){editing=true;lobbyZone.editable(true);lobbyZone.refresh();showLobbyZone();return toast(t('tap2map'))}
- editing=false;lobbyZone.k=null;saveGame(lobbyZone.get(),G.hunters,G.hiders)}
-function teamSize(k,d){const h=G.hunters+(k=='h'?d:0),x=G.hiders+(k=='x'?d:0);if(h>=1&&h<=10&&x>=1&&x<=40)saveGame(G,h,x)}
+ const first=!lobbyZone;if(first)lobbyZone=zoneEditor('lmap',()=>{});
+ const k=[G.lat,G.lng,G.radius].join();lobbyZone.editable(false);if(first||lobbyZone.k!=k){lobbyZone.k=k;lobbyZone.set(G.lat,G.lng,G.radius)}lobbyZone.refresh(true);$('lradv').textContent=fmt(G.radius)}
+// Démarrage automatique : l'organisateur a le salon ouvert, tout le monde est prêt
+function autoStart(ready){const go=isHost()&&rule('auto_start')&&ready==P.length&&P.length>=Math.max(2,rule('auto_min'));
+ if(!go){if(autoT){clearTimeout(autoT);autoT=null}return}
+ if(autoT)return;toast(t('autoin'),4500,'play');autoT=setTimeout(async()=>{autoT=null;if(G.status!='lobby')return;await load();if(P.every(p=>p.ready))startGame(true)},5000)}
 async function cycleWant(id){const p=P.find(p=>p.id==id);await sb.rpc('set_want',{p_game:gid,p_player:id,p_want:WANT[(WANT.indexOf(p.want||null)+1)%3]});load()}
+async function hostHero(id,k){const {data,error}=await sb.rpc('host_hero',{p_game:gid,p_player:id,p_hero:k||null});if(error)toast(t(error.message),4000,'alert');else if(data===false)toast(t('justtaken'),3000,'alert');await load()}
 async function toggleReady(){await sb.rpc('set_ready',{p_game:gid,p_ready:!me.ready});navigator.vibrate?.(40);load()}
+// Parties publiques en attente, sur l'écran « Rejoindre »
+async function publicList(){const {data}=await sb.rpc('public_games');const list=data||[];$('pubbox').style.display=list.length?'':'none';
+ put($('publist'),list.map(g=>'<div class="gi"><span>'+esc(g.name)+'<small>'+(g.city?esc(g.city)+' · ':'')+t('opt_mode_'+(g.extract?'extract':g.mode))+' · '+g.n+'/'+g.max+'</small></span><button class="chip" onclick="pickPublic(\''+esc(g.code)+'\')">'+t('join')+'</button></div>').join(''))}
+function pickPublic(code){$('jcode').value=code;ask(()=>joinCode(code,$('pname2').value))}
 let armed=0;
-async function startGame(){if(P.length<2)return toast(t('need2'));
+async function startGame(auto){if(P.length<2)return toast(t('need2'));
  // Tout le monde n'est pas prêt : un second appui confirme
- if(P.some(p=>!p.ready&&p.user_id!=uid)&&Date.now()-armed>5000){armed=Date.now();return toast(t('notall'),5000,'alert')}
- const {error}=await sb.rpc('start_game',{p_game:gid});if(error)toast(t(error.message));else load()}
+ if(!auto&&P.some(p=>!p.ready&&p.user_id!=uid)&&Date.now()-armed>5000){armed=Date.now();return toast(t('notall'),5000,'alert')}
+ await refreshErrors();if(CFG_ERR.length){$('lerr').scrollIntoView({block:'center'});return toast(errText(CFG_ERR[0]),5000,'alert')}
+ if(G.extract&&!auto&&!confirm(t('xsafe')))return;
+ const {error}=await sb.rpc('start_game',{p_game:gid});if(error)toast(error.message.startsWith('CFG:')?t('err_'+error.message.slice(4)).replace('{n}',''):t(error.message),5000,'alert');else load()}
+// Extraction : durée et rétrécissement sont fixés
+function modeUI(){const ex=$('md').value=='extract';$('dur').closest('div').parentNode.style.display=ex?'none':'';$('shbox').style.display=ex?'none':'';$('xnote').style.display=ex?'':'none'}
