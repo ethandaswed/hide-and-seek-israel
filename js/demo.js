@@ -1,9 +1,9 @@
 // « Découvrir le jeu » : lecteur de la présentation (scènes, voix, sous-titres, commandes) et informations affichées par-dessus l'animation.
 // Chargé seulement quand on l'ouvre. Utilise les textes et les personnages du jeu (globales : t, LG, CH, an, ad, pic, icon…).
-import { SCENES, PW } from './demo-script.js?v=15';
-import { VOICE } from './demo-voice.js?v=15';
-import { createAudio } from './demo-audio.js?v=15';
-import { RULES, NEED, F, LABELS } from './demo-rules.js?v=15';
+import { SCENES, PW } from './demo-script.js?v=16';
+import { VOICE } from './demo-voice.js?v=16';
+import { createAudio } from './demo-audio.js?v=16';
+import { RULES, NEED, F, LABELS } from './demo-rules.js?v=16';
 
 const U = {
   head: ['Découvrir le jeu', 'Discover the game', 'גלו את המשחק'], close: ['Fermer', 'Close', 'סגור'],
@@ -160,7 +160,7 @@ const durOf = i => Math.max(SCENES[i].min, VOICE[SCENES[i].id].dur + 1.2);
 
 function styles() {
   if ($('demo-css')) return Promise.resolve();
-  return new Promise(ok => { const l = document.createElement('link'); l.id = 'demo-css'; l.rel = 'stylesheet'; l.href = 'demo.css?v=15'; l.onload = l.onerror = ok; document.head.append(l); });
+  return new Promise(ok => { const l = document.createElement('link'); l.id = 'demo-css'; l.rel = 'stylesheet'; l.href = 'demo.css?v=16'; l.onload = l.onerror = ok; document.head.append(l); });
 }
 
 export async function openDemo() {
@@ -182,7 +182,7 @@ export async function openDemo() {
   words(); show_(0);
   const token = S.token;
   try {
-    const mod = await import('./anime.js?v=15');
+    const mod = await import('./anime.js?v=16');
     if (S?.token !== token) return;
     S.anime = mod.create(q('canvas'), null, S.opts.quality == 'low' || S.opts.quality == 'auto' && weak());
     size(); S.anime.show(SCENES[S.i].id, cuesOf(S.i), durOf(S.i));

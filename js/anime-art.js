@@ -135,6 +135,7 @@ export function cutin(g, k, color, x, y, w, h, p, label) {
 // ---------- Lumières, textes, traits ----------
 export function glow(g, x, y, r, color, a = 1) {
   if (r <= 0 || a <= 0) return;
+  if (color.length == 4) color = '#' + [...color.slice(1)].map(c => c + c).join('');   // #fff → #ffffff
   const s = memo('g' + color, () => { const c = canvas(128, 128), q = c.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, color); gr.addColorStop(.35, color + '88'); gr.addColorStop(1, color + '00'); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); return c; });
   const prev = g.globalAlpha, mode = g.globalCompositeOperation; g.globalAlpha = prev * a; g.globalCompositeOperation = 'lighter';
   g.drawImage(s, x - r, y - r, r * 2, r * 2); g.globalAlpha = prev; g.globalCompositeOperation = mode;

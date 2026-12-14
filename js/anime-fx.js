@@ -1,5 +1,5 @@
 // Les 32 pouvoirs du jeu, mis en scène : chaque animation montre l'effet réel (cibles, portée, résultat).
-import { TAU, clamp, ramp, lerp, ease, out, rnd, Q, art, token, glow, text, spark, ring, wall, focus, speedH, confetti, firework } from './anime-art.js?v=15';
+import { TAU, clamp, ramp, lerp, ease, out, rnd, Q, art, token, glow, text, spark, ring, wall, focus, speedH, confetti, firework } from './anime-art.js?v=16';
 
 export const TEAM = { h: '#ff4438', x: '#3a9bff' };
 const FOE = ['commandant', 'leurre', 'lievre', 'artificier'], ALLY = ['gardien', 'spectre', 'ingenieur'];

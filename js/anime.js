@@ -1,8 +1,8 @@
 // Moteur d'animation « anime » de la présentation : dix scènes dessinées sur un canevas à partir des illustrations des personnages.
 // Tout dépend du temps de la scène (x) : on peut avancer, reculer et mettre en pause sans rien perdre.
 import { TAU, clamp, ramp, lerp, ease, out, back, rnd, Q, KEYS, load, art, token, cutin, glow, text, speedH, focus, spark, motes, confetti, firework, halftone,
-  sky, skyline, city, town, ring, wall, TILT, backdrop, film, roll, hush, unload } from './anime-art.js?v=15';
-import { drawPower, TEAM } from './anime-fx.js?v=15';
+  sky, skyline, city, town, ring, wall, TILT, backdrop, film, roll, hush, unload } from './anime-art.js?v=16';
+import { drawPower, TEAM } from './anime-fx.js?v=16';
 
 const T3 = (fr, en, he) => [fr, en, he][LG];
 
@@ -43,6 +43,7 @@ export function create(canvas, labels, low) {
     g.save(); path(0, 0); g.clip(); g.drawImage(v, x, y, w, h);
     const sh = g.createLinearGradient(0, y + h * .7, 0, y + h); sh.addColorStop(0, '#0000'); sh.addColorStop(1, '#000b'); g.fillStyle = sh; g.fillRect(x, y + h * .7, w, h * .3);
     g.restore(); path(0, 0); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke();
+    return { x, y, w, h };
   };
 
   const SC = {
@@ -130,9 +131,9 @@ export function create(canvas, labels, low) {
       const v = Q.low ? null : roll(k, q, live);
       if (v) {
         shown = k;
-        screen(v, b, col, back(clamp(q / .5)), q);
+        const r = screen(v, b, col, back(clamp(q / .5)), q);
         motes(g, W, H, T, col, 26, -55, 3);
-        text(g, name, b.x + 12, b.y + b.h - 14, Math.min(b.w * .085, 34), { align: 'left', italic: true, max: b.w * .8, alpha: ramp(q, .2, .45) });
+        text(g, name, Math.max(b.x + 6, r.x - 14), r.y + r.h - 12, Math.min(b.w * .085, 34), { align: 'left', italic: true, max: Math.max(r.w, b.w * .6), alpha: ramp(q, .2, .45) });
         if (b.h > 170) cutin(g, k, col, b.w > W * .8 ? 0 : b.x, b.y + Math.max(46, b.h * .17), b.w > W * .8 ? W : b.w, Math.min(b.h * .26, 140), ramp(q, .05, 1.2));
         return;
       }

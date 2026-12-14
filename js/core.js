@@ -45,4 +45,4 @@ function show(id,np){const was=cur;cur=id;if(!np&&history.state?.s!=id)history.p
  if(id=='create')initCreate();if(id=='codex')codex();if(id=='join')publicList();document.body.classList.toggle('notabs',!['home','codex','create','join'].includes(id));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.s==id));
  window.scene3d?.(id);if(was=='demo'&&id!='demo')window.demoStop?.()}
 // Présentation « Découvrir le jeu » : chargée seulement à la demande, pour ne pas ralentir le site
-async function openDemo(){show('demo');try{await (await import('./demo.js?v=15')).openDemo()}catch(e){console.error(e);show('home');toast(t('demo_fail'),4000,'alert')}}
+async function openDemo(){show('demo');try{await (await import('./demo.js?v=16')).openDemo()}catch(e){console.error(e);show('home');toast(t('demo_fail'),4000,'alert')}}
