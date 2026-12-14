@@ -16,12 +16,14 @@ create table if not exists events(
 alter table traps enable row level security;
 alter table events enable row level security;
 -- Chaque équipe ne voit que SES zones et SES alertes
+drop policy if exists t_sel on traps;
 create policy t_sel on traps for select to authenticated using (exists
   (select 1 from players me where me.game_id = traps.game_id and me.user_id = auth.uid() and me.role = traps.team));
+drop policy if exists e_sel on events;
 create policy e_sel on events for select to authenticated using (exists
   (select 1 from players me where me.game_id = events.game_id and me.user_id = auth.uid() and me.role = events.team));
 grant select on traps, events to authenticated;
-alter publication supabase_realtime add table events;
+do $$ begin alter publication supabase_realtime add table events; exception when duplicate_object then null; end $$;
 
 -- Quand une position est enregistrée: les zones adverses touchées alertent leur équipe
 create or replace function hs_pos_trigger() returns trigger
@@ -60,7 +62,7 @@ create or replace function hs_abil(c text, r text, s int) returns text language 
 -- slot 1 = compétence (recharge) ; slot 2 = ultime (1 fois par partie)
 create or replace function use_skill(p_game uuid, p_slot int) returns json
 language plpgsql security definer set search_path = public as $$
-declare g games; pl players; mine positions; a text; opp text; res json; pts json;
+declare g games; pl players; mine positions; a text; opp text; res json; pts json; cd int;
 begin
   select * into g from games where id = p_game and status = 'running' and mode = 'powers';
   select * into pl from players where game_id = p_game and user_id = auth.uid() and alive and hero is not null;
@@ -70,8 +72,8 @@ begin
     then raise exception 'Chasse pas encore ouverte'; end if;
   a := hs_abil(pl.hero, pl.role, p_slot);
   if a is null then raise exception 'Pouvoir à venir'; end if;
-  if p_slot = 1 and pl.skill_at is not null
-     and now() < pl.skill_at + interval '1 second' * case a when 'lock' then 600 else 180 end
+  cd := case a when 'lock' then 600 else 180 end;
+  if p_slot = 1 and pl.skill_at is not null and now() < pl.skill_at + cd * interval '1 second'
     then raise exception 'Recharge en cours'; end if;
   if p_slot = 2 and pl.ult_used then raise exception 'Déjà utilisé'; end if;
   opp := case when pl.role = 'hunter' then 'hider' else 'hunter' end;
