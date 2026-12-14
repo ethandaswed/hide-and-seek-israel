@@ -40,7 +40,9 @@ const an=a=>t('a_'+a).split(' — ')[0],ad=a=>t('a_'+a).split(' — ')[1]||'';
 function setL(i){LG=i;localStorage.l=i;document.documentElement.lang=['fr','en','he'][i];document.documentElement.dir=i==2?'rtl':'ltr';
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.aria)));$('fc').placeholder='00000';$('fc').setAttribute('aria-label',t('found'));$('grip').setAttribute('aria-label','Menu');
  $('city').placeholder=t('city');
- document.querySelectorAll('.lang button').forEach((b,j)=>{b.classList.toggle('on',j==i);b.setAttribute('aria-pressed',j==i)});if(cur=='codex')codex();if(cur=='create')zoneLabels();if(G)render(true)}
+ document.querySelectorAll('.lang button').forEach((b,j)=>{b.classList.toggle('on',j==i);b.setAttribute('aria-pressed',j==i)});if(cur=='codex')codex();if(cur=='create')zoneLabels();window.demoLang?.();if(G)render(true)}
 function show(id,np){const was=cur;cur=id;if(!np&&history.state?.s!=id)history.pushState({s:id},'');document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));if(was!=id)scrollTo(0,0);
  if(id=='create')initCreate();if(id=='codex')codex();if(id=='join')publicList();document.body.classList.toggle('notabs',!['home','codex','create','join'].includes(id));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.s==id));
- window.scene3d?.(id)}
+ window.scene3d?.(id);if(was=='demo'&&id!='demo')window.demoStop?.()}
+// Présentation « Découvrir le jeu » : chargée seulement à la demande, pour ne pas ralentir le site
+async function openDemo(){show('demo');try{await (await import('./demo.js?v=15')).openDemo()}catch(e){console.error(e);show('home');toast(t('demo_fail'),4000,'alert')}}

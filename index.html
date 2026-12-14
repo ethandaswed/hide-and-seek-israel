@@ -6,7 +6,7 @@
 <title>HIDE &amp; SEEK ISRAEL</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&family=Rajdhani:wght@500;600;700&family=Heebo:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=15">
 </head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
@@ -82,6 +82,7 @@
  <div class="scene" aria-hidden="true"><div class="orb"><i></i><i></i><i></i><b></b></div></div><h1 dir="ltr">HIDE<br>&amp; SEEK</h1><p class="tag">ISRAEL</p><p class="lead" data-i="sub"></p>
  <button class="red cta play" onclick="show('create')"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span data-i="play"></span></button>
  <button class="cta" onclick="show('join')"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span data-i="join"></span></button>
+ <button class="cta demo-open" onclick="openDemo()"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span data-i="demo_open"></span></button>
  <div class="concept">
   <div><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><b data-i="c1"></b><small data-i="c1d"></small></div>
   <div><svg class="ic" aria-hidden="true"><use href="#i-shrink"/></svg><b data-i="c2"></b><small data-i="c2d"></small></div>
@@ -97,6 +98,8 @@
   <li><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span data-i="r5"></span></li>
  </ul>
 </section>
+
+<section id="demo"></section>
 
 <section id="codex"><h2 data-i="tab_chars"></h2><div id="cgrid"></div></section>
 
@@ -228,14 +231,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.fx3d={celebrate(){},burst(){}}</script>
-<script src="js/i18n.js?v=11"></script>
-<script src="js/core.js?v=11"></script>
-<script src="js/heroes.js?v=11"></script>
-<script src="js/setup.js?v=11"></script>
-<script src="js/sentry.js?v=11"></script>
-<script src="js/config.js?v=11"></script>
-<script src="js/missions.js?v=11"></script>
-<script src="js/extract.js?v=11"></script>
-<script src="js/game.js?v=11"></script>
-<script type="module" src="js/fx3d.js?v=11"></script>
+<script src="js/i18n.js?v=15"></script>
+<script src="js/core.js?v=15"></script>
+<script src="js/heroes.js?v=15"></script>
+<script src="js/setup.js?v=15"></script>
+<script src="js/sentry.js?v=15"></script>
+<script src="js/config.js?v=15"></script>
+<script src="js/missions.js?v=15"></script>
+<script src="js/extract.js?v=15"></script>
+<script src="js/game.js?v=15"></script>
+<script type="module" src="js/fx3d.js?v=15"></script>
 </body></html>

@@ -713,4 +713,12 @@ Object.assign(T,{
 "Changement interdit":["On ne peut plus changer de personnage.","You can no longer change character.","אי אפשר להחליף דמות."],
 "Personnage non autorisé":["Personnage non autorisé dans cette partie.","Character not allowed in this game.","דמות לא מותרת."],
 "Zone interdite":["Cet endroit est dans une zone interdite.","This spot is inside a forbidden area.","המקום באזור אסור."],
-"Maximum 12 zones interdites":["Maximum 12 zones interdites","Maximum 12 forbidden areas","מקסימום 12 אזורים"],"Min. 2 joueurs":["Il faut au moins 2 joueurs","At least 2 players needed","צריך לפחות 2 שחקנים"],"Personnage inconnu":["Personnage inconnu","Unknown character","דמות לא מוכרת"],"Rôle inconnu":["Rôle inconnu","Unknown role","תפקיד לא מוכר"]});
+"Maximum 12 zones interdites":["Maximum 12 zones interdites","Maximum 12 forbidden areas","מקסימום 12 אזורים"],"Min. 2 joueurs":["Il faut au moins 2 joueurs","At least 2 players needed","צריך לפחות 2 שחקנים"],"Personnage inconnu":["Personnage inconnu","Unknown character","דמות לא מוכרת"],"Rôle inconnu":["Rôle inconnu","Unknown role","תפקיד לא מוכר"],
+rv_goal:["Ton objectif","Your goal","המטרה שלך"],
+rv_hunter:["Trouve les joueurs cachés. Quand tu en trouves un, demande-lui son code, tape-le et touche « Joueur trouvé ».","Find the hidden players. When you find one, ask for their code, type it in and tap “Player found”.","מצא את השחקנים המסתתרים. כשמצאת אחד, בקש את הקוד שלו, הקלד אותו והקש על \"שחקן נמצא\"."],
+rv_hider:["Cache-toi, reste dans la zone et tiens jusqu’à la fin. Si un Chasseur te trouve, donne-lui ton code.","Hide, stay inside the area and last until the end. If a Hunter finds you, give them your code.","הסתתר, הישאר באזור והחזק מעמד עד הסוף. אם צייד מוצא אותך, תן לו את הקוד שלך."],
+rv_escape:["Reste caché, réunis les indices et échappe-toi par le vrai point d’extraction. Si on te trouve, donne ton code.","Stay hidden, gather clues and escape through the real extraction point. If you are found, give your code.","הישאר מוסתר, אסוף רמזים וברח דרך נקודת החילוץ האמיתית. אם מצאו אותך, תן את הקוד."],
+rv_ult:["Ultime","Ultimate","אולטימטיבי"],
+rv_how:["Touche tes pouvoirs en bas de l’écran pour les utiliser.","Tap your powers at the bottom of the screen to use them.","הקש על הכוחות בתחתית המסך כדי להפעיל אותם."],
+demo_open:["Découvrir le jeu","Discover the game","גלו את המשחק"],
+demo_fail:["La présentation n’a pas pu se charger. Vérifie ta connexion.","The presentation could not load. Check your connection.","לא ניתן לטעון את המצגת. בדקו את החיבור."]});
