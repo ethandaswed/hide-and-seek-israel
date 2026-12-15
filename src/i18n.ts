@@ -1694,6 +1694,13 @@ Object.assign(T, {
     'Tap your powers at the bottom of the screen to use them.',
     'הקש על הכוחות בתחתית המסך כדי להפעיל אותם.',
   ],
+  gp_open: ['Voir une partie en vidéo', 'Watch a game on video', 'צפו במשחק בוידאו'],
+  gp_title: ['Une partie en vidéo', 'A game on video', 'משחק בוידאו'],
+  gp_note: [
+    'Côté fugitif et côté chasseur, de la création au dernier joueur trouvé.',
+    'Hider side and hunter side, from creating the game to the last player found. (French voice-over)',
+    'מצד הנמלט ומצד הצייד, מיצירת המשחק ועד השחקן האחרון. (קריינות בצרפתית)',
+  ],
   demo_open: ['Découvrir le jeu', 'Discover the game', 'גלו את המשחק'],
   demo_fail: [
     'La présentation n’a pas pu se charger. Vérifie ta connexion.',

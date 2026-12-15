@@ -111,6 +111,16 @@ export function show(id, np?) {
   window.scene3d?.(id);
   if (was == 'demo' && id != 'demo') window.demoStop?.();
 }
+// Vidéo « une partie complète » : le fichier (≈ 45 Mo) n’est téléchargé qu’au premier clic sur lecture
+export function openGameplay() {
+  const v = $('gpvid') as HTMLVideoElement;
+  if (!v.getAttribute('src')) v.src = 'video/gameplay.mp4?v=1';
+  $('gpv').style.display = 'flex';
+}
+export function closeGameplay() {
+  ($('gpvid') as HTMLVideoElement).pause();
+  $('gpv').style.display = 'none';
+}
 // Présentation « Découvrir le jeu » : chargée seulement à la demande, pour ne pas ralentir le site
 export async function openDemo() {
   show('demo');

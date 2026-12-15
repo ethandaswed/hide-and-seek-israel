@@ -607,3 +607,5 @@ details.cat[hidden],.cbody [hidden]{display:none}
 @keyframes hbeat{0%{opacity:0}18%{opacity:var(--hb,.4)}40%{opacity:calc(var(--hb,.4)*.35)}58%{opacity:calc(var(--hb,.4)*.8)}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#game.beat #vig{animation:none}.zone-out{animation:none}}
 .pwc .uses{font-size:.78rem;top:6px}.pwc .uses:empty{display:none}
+
+.sheet.gp{max-width:min(94vw,520px)}.sheet.gp video{width:100%;max-height:68vh;border-radius:14px;background:#000;display:block}.sheet.gp small{color:var(--mut,#9aa);font-size:.78rem}

@@ -89,6 +89,7 @@
  <div class="scene" aria-hidden="true"><div class="orb"><i></i><i></i><i></i><b></b></div></div><h1 dir="ltr">HIDE<br>&amp; SEEK</h1><p class="tag">ISRAEL</p><p class="lead" data-i="sub"></p>
  <button class="red cta play" onclick="show('create')"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span data-i="play"></span></button>
  <button class="cta" onclick="show('join')"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span data-i="join_code"></span></button>
+ <button class="cta gp-open" onclick="openGameplay()"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span data-i="gp_open"></span></button>
  <div class="row2">
  <button class="cta demo-open" onclick="openDemo()"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span data-i="demo_open"></span></button>
  <button class="cta ghost" id="setb" onclick="openSheet('settings')"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i="settings"></span></button>
@@ -255,6 +256,7 @@
 
 <div id="reveal" role="dialog" aria-modal="true"></div>
 <div id="tool" class="modal" role="dialog" aria-modal="true"><div class="sheet wide"><button class="x" onclick="closeTool()" aria-label="✕">✕</button><div id="toolbody"></div><div id="toolmap" class="map"></div></div></div>
+<div id="gpv" class="modal" role="dialog" aria-modal="true"><div class="sheet gp"><button class="x" onclick="closeGameplay()" aria-label="✕">✕</button><h2 data-i="gp_title"></h2><video id="gpvid" controls playsinline preload="metadata"></video><small data-i="gp_note"></small></div></div>
 <div id="mg" class="modal" role="dialog" aria-modal="true"><div class="sheet"><button class="x" onclick="closeGame()" aria-label="✕">✕</button><h2 id="mgtitle"></h2><div id="mgbody"></div></div></div>
 <div id="consent" class="modal" role="dialog" aria-modal="true"><div class="sheet"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><p data-i="consent"></p><button class="red" onclick="consent.style.display='none';localStorage.ok=1;pend&&pend()" data-i="accept"></button></div></div>
 <div id="settings" class="drawer" role="dialog" aria-modal="true"><div class="box"><button class="x" onclick="closeSheet()" aria-label="✕">✕</button>

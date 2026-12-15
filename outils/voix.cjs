@@ -1,3 +1,4 @@
+// ATTENTION : la voix actuelle de « Découvrir le jeu » est l’enregistrement de l’auteur (découpé en audio/demo/*.mp3). Relancer ce script la remplacerait par la voix de synthèse.
 // Fabrique la voix off de « Découvrir le jeu » à partir de src/demo/demo-script.ts (puis « npm run build »).
 // Utilisation : node outils/voix.cjs <dossier contenant node_modules et models>   (voix Kokoro « ff_siwis », licence Apache 2.0)
 // Paquets : sherpa-onnx-node@1.12, @breezystack/lamejs · Modèle : kokoro-int8-multi-lang-v1_0

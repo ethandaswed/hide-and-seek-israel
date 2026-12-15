@@ -302,7 +302,7 @@ export function createAudio() {
     song = null,
     speaking = false;
   const load = (id) =>
-    (tracks[id] ||= fetch('audio/demo/' + id + '.mp3?v=2')
+    (tracks[id] ||= fetch('audio/demo/' + id + '.mp3?v=3')
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.arrayBuffer();
