@@ -1,0 +1,75 @@
+/* ===================================================================
+   THÈME DU JEU : couleurs, polices, tailles, espacements, mouvements.
+   Tout le reste de l'interface (style.css) ne fait que s'en servir :
+   change une valeur ici et elle change partout.
+   =================================================================== */
+:root {
+  /* Couleurs */
+  --bg: #060914;
+  --bg2: #0d1228;
+  --glass: #131a38b8;
+  --glass-strong: #0a0e20f2;
+  --field: #070a17;
+  --line: #8ca6ff2b;
+  --t: #f3f6ff;
+  --m: #a9b3d6;
+
+  /* Accents néon */
+  --cyan: #2ee6ff;
+  --orange: #ff8b2b;
+  --violet: #a56bff;
+  --green: #3dff9a;
+  --yellow: #ffd23e;
+
+  /* Équipes */
+  --red: #ff3b55;
+  --red-dark: #a4001f;
+  --blue: #2f9bff;
+  --blue-dark: #0b4fae;
+
+  /* Couleur d'action : violet dans les menus, couleur de l'équipe pendant la partie */
+  --r: #7a3cff;
+  --r2: #a56bff;
+
+  /* Polices */
+  --body: Rajdhani, Heebo, system-ui, sans-serif;
+  --disp: Orbitron, Heebo, Impact, sans-serif;
+
+  /* Tailles de texte */
+  --fs-xs: 0.8rem;
+  --fs-s: 0.92rem;
+  --fs-m: 1.08rem;
+  --fs-l: 1.3rem;
+  --fs-xl: 1.7rem;
+
+  /* Espacements et formes */
+  --sp1: 4px;
+  --sp2: 8px;
+  --sp3: 12px;
+  --sp4: 16px;
+  --sp5: 24px;
+  --rad: 16px;
+  --rad-l: 24px;
+  --tap: 48px; /* plus petit bouton touchable */
+
+  /* Mouvements */
+  --dur: 0.18s;
+  --bounce: cubic-bezier(0.2, 1.6, 0.4, 1);
+
+  /* Zones sûres (encoche, barre d'accueil de l'iPhone) */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --tabh: 64px;
+}
+
+/* Pendant la partie : rouge pour les chasseurs, bleu pour les fugitifs */
+body.hunter:has(#game.on),
+body.hunter:has(#end.on) {
+  --r: var(--red-dark);
+  --r2: var(--red);
+}
+body.hider:has(#game.on),
+body.hider:has(#end.on) {
+  --r: var(--blue-dark);
+  --r2: var(--blue);
+}

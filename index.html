@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060914"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hide &amp; Seek">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="images/icon-180.png"><link rel="icon" type="image/png" href="images/icon-192.png">
 <meta name="description" content="Hide &amp; Seek Israel : un cache-cache multijoueur grandeur nature, avec zone qui rétrécit, missions et pouvoirs.">
 <title>HIDE &amp; SEEK ISRAEL</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&family=Rajdhani:wght@500;600;700&family=Heebo:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="theme.css?v=17">
+<link rel="stylesheet" href="style.css?v=17">
 </head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
@@ -69,20 +73,26 @@
  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
  <symbol id="i-vib" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8v8M1.500 10v4M20 8v8M22.500 10v4"/></symbol>
  <symbol id="i-chain" viewBox="0 0 24 24"><path d="M12 2l2 6 6-3-3 6 6 2-6 2 3 6-6-3-2 6-2-6-6 3 3-6-6-2 6-2-3-6 6 3z"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
 </svg>
 
 <div id="intro" aria-hidden="true"><div class="ringx"></div><b dir="ltr">HIDE<br>&amp; SEEK</b><span dir="ltr">ISRAEL</span></div>
 <div id="toast" role="status" aria-live="polite"></div><div id="fx" aria-hidden="true"></div>
-<div id="count" role="alert"></div><div id="shrinkfx" aria-hidden="true"></div>
+<div id="count" role="alert"></div><div id="shrinkfx" aria-hidden="true"></div><div id="banner" role="alert"></div>
 <div id="net" role="status" data-i="offlinemsg"></div>
 <nav id="tabs"><button data-s="home" class="on" onclick="show('home')"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span data-i="tab_home"></span></button><button data-s="codex" onclick="show('codex')"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span data-i="tab_chars"></span></button><button data-s="create" onclick="show('create')"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i="tab_new"></span></button><button data-s="join" onclick="show('join')"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span data-i="tab_join"></span></button></nav>
-<div class="lang"><button onclick="setL(0)">FR</button><button onclick="setL(1)">EN</button><button onclick="setL(2)">עב</button></div>
+<div class="lang"><button data-l="0" onclick="setL(0)">FR</button><button data-l="1" onclick="setL(1)">EN</button><button data-l="2" onclick="setL(2)">עב</button></div>
 
 <section id="home" class="on">
  <div class="scene" aria-hidden="true"><div class="orb"><i></i><i></i><i></i><b></b></div></div><h1 dir="ltr">HIDE<br>&amp; SEEK</h1><p class="tag">ISRAEL</p><p class="lead" data-i="sub"></p>
  <button class="red cta play" onclick="show('create')"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span data-i="play"></span></button>
- <button class="cta" onclick="show('join')"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span data-i="join"></span></button>
+ <button class="cta" onclick="show('join')"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span data-i="join_code"></span></button>
+ <div class="row2">
  <button class="cta demo-open" onclick="openDemo()"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span data-i="demo_open"></span></button>
+ <button class="cta ghost" id="setb" onclick="openSheet('settings')"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i="settings"></span></button>
+ </div>
  <div class="concept">
   <div><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><b data-i="c1"></b><small data-i="c1d"></small></div>
   <div><svg class="ic" aria-hidden="true"><use href="#i-shrink"/></svg><b data-i="c2"></b><small data-i="c2d"></small></div>
@@ -148,7 +158,7 @@
 <section id="lobby">
  <h2 id="lname"></h2><p id="lmode" class="pill"></p>
  <div class="codecard"><label data-i="code" style="justify-content:center;margin:0"></label><div class="big" id="lcode"></div>
-  <button onclick="copyLink()"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span data-i="copy"></span></button></div>
+  <div class="join"><button onclick="copyCode()"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i="copy_code"></span></button><button onclick="copyLink()"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span data-i="share_code"></span></button></div></div>
  <h3><span data-i="players"></span> (<span id="lcount"></span>)</h3><div id="lpl"></div>
  <p class="hint" id="rolehint"></p>
  <button id="readyb" class="cta" onclick="toggleReady()"></button>
@@ -186,29 +196,52 @@
 
 <section id="game">
  <div id="map" class="map"></div>
- <div id="hud"><div><small data-i="timeleft"></small><b id="tl"></b></div><div><small id="nxl"></small><b id="nx2"></b></div><div><small data-i="left"></small><b id="al"></b></div></div>
+ <div id="hud"><div><small data-i="timeleft"></small><b id="tl"></b></div><div><small id="nxl"></small><b id="nx2"></b><small id="edge"></small></div><div><small data-i="left"></small><b id="al"></b></div></div>
+ <div id="topbar">
+  <button id="mebadge" onclick="openSheet('herosheet')"><span id="meface"></span><span><b id="role"></b><small id="rolename"></small></span></button>
+  <button id="menub" onclick="openSheet('menu')"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span data-i="menu_btn"></span></button>
+ </div>
+ <button id="goal" onclick="goalTap()"></button>
  <div id="alerts"><div id="gpserr" role="alert"></div><div id="ban" role="alert"></div><div id="out" role="alert"></div><div id="xalert" role="alert"></div><div id="detect" role="alert"></div><div id="effects" aria-live="polite"></div></div>
- <div id="banner" role="alert"></div>
- <div id="mapbtns"><button onclick="seeMe()" aria-label="GPS"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg></button><button onclick="seeZone()" aria-label="Zone"><svg class="ic" aria-hidden="true"><use href="#i-shrink"/></svg></button></div>
  <div id="arrow"><div>⬆</div><b></b></div>
+ <button id="findme" onclick="findMe()"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span data-i="findme"></span></button>
  <div id="dock">
-  <button id="grip" aria-expanded="true" onclick="this.setAttribute('aria-expanded',!dock.classList.toggle('min'))"><i></i></button>
-  <div class="status"><span class="pill" id="role"></span><small id="edge"></small><span class="prefs"><button id="psnd" onclick="togglePref('snd')" aria-label="Sons"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button><button id="pvib" onclick="togglePref('vib')" aria-label="Vibrations"><svg class="ic" aria-hidden="true"><use href="#i-vib"/></svg></button></span></div>
-  <div id="dbody">
-   <div id="spec" data-i="spectator"></div>
-   <div id="hider"><small data-i="yourcode"></small><div class="big" id="ec"></div><div id="xpanel"></div><div id="disc"></div><div id="mis"></div><div id="coop"></div></div>
-   <div id="hunter"><div class="join"><input id="fc" inputmode="numeric" autocomplete="off"><button class="red" onclick="found()" data-i="found"></button></div></div>
-   <div id="pw" style="display:none"><div class="abs"><button class="pwc" id="b1" onclick="useSk(1)"></button><button class="pwc" id="b2" onclick="useSk(2)"></button></div><div id="who" onclick="this.classList.toggle('open')"></div></div>
-   <div id="feed"></div>
-  </div>
-  <div class="acts">
+  <button id="arrive" onclick="arriveTap()"></button>
+  <div id="spec" data-i="spectator"></div>
+  <div id="hider"><div class="codeline"><small data-i="code_mine"></small><b class="big" id="ec"></b></div></div>
+  <div id="hunter"><div class="join"><input id="fc" inputmode="numeric" autocomplete="off"><button class="red" onclick="found()" data-i="found"></button></div></div>
+  <div id="pw" style="display:none"><div class="abs"><button class="pwc" id="b1" onclick="useSk(1)"></button><button class="pwc" id="b2" onclick="useSk(2)"></button></div></div>
+  <div class="dockrow" id="misrow"><button id="misb" onclick="openSheet('misheet')"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span data-i="missions_btn"></span><i></i></button></div>
+ </div>
+ <div id="powtip" role="tooltip"></div>
+
+ <div class="drawer" id="misheet"><div class="box"><button class="x" onclick="closeSheet()" aria-label="✕">✕</button>
+  <h2><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span data-i="missions_btn"></span></h2>
+  <div id="xpanel"></div><div id="mis"></div><div id="coop"></div><div id="disc"></div>
+ </div></div>
+
+ <div class="drawer" id="menu"><div class="box"><button class="x" onclick="closeSheet()" aria-label="✕">✕</button>
+  <h2><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span data-i="menu_btn"></span></h2>
+  <div class="menugrid">
    <button id="shb" onclick="toggleShare()"><svg class="ic yes" aria-hidden="true"><use href="#i-pin"/></svg><svg class="ic no" aria-hidden="true"><use href="#i-pin-off"/></svg><span data-i="share"></span></button>
    <button id="sosb" onclick="sosm.style.display='flex'"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i="sos"></span></button>
+   <button data-pref="snd" onclick="togglePref('snd')"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span data-i="sounds"></span></button>
+   <button data-pref="vib" onclick="togglePref('vib')"><svg class="ic" aria-hidden="true"><use href="#i-vib"/></svg><span data-i="vibr"></span></button>
    <button onclick="leave()"><svg class="ic flip" aria-hidden="true"><use href="#i-exit"/></svg><span data-i="leave"></span></button>
    <button id="stopb" onclick="stopGame()"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg><span data-i="stop"></span></button>
   </div>
+  <div class="lang inline"><button data-l="0" onclick="setL(0)">FR</button><button data-l="1" onclick="setL(1)">EN</button><button data-l="2" onclick="setL(2)">עב</button></div>
+  <div id="feed"></div>
+  <p class="note" data-i="screen_on"></p>
+  <p class="note" data-i="gps_help"></p>
   <details id="priv"><summary><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span data-i="privacy"></span></summary><span id="gpsnote" data-i="gpsnote"></span></details>
- </div>
+ </div></div>
+
+ <div class="drawer" id="herosheet"><div class="box"><button class="x" onclick="closeSheet()" aria-label="✕">✕</button>
+  <h2><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span data-i="myhero"></span></h2>
+  <div id="who"></div>
+ </div></div>
+
  <div id="lock"><p data-i="locked"></p><div class="big" id="lockt"></div></div>
 </section>
 
@@ -224,21 +257,19 @@
 <div id="tool" class="modal" role="dialog" aria-modal="true"><div class="sheet wide"><button class="x" onclick="closeTool()" aria-label="✕">✕</button><div id="toolbody"></div><div id="toolmap" class="map"></div></div></div>
 <div id="mg" class="modal" role="dialog" aria-modal="true"><div class="sheet"><button class="x" onclick="closeGame()" aria-label="✕">✕</button><h2 id="mgtitle"></h2><div id="mgbody"></div></div></div>
 <div id="consent" class="modal" role="dialog" aria-modal="true"><div class="sheet"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><p data-i="consent"></p><button class="red" onclick="consent.style.display='none';localStorage.ok=1;pend&&pend()" data-i="accept"></button></div></div>
+<div id="settings" class="drawer" role="dialog" aria-modal="true"><div class="box"><button class="x" onclick="closeSheet()" aria-label="✕">✕</button>
+ <h2><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i="settings"></span></h2>
+ <div class="menugrid"><button data-pref="snd" onclick="togglePref('snd')"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span data-i="sounds"></span></button><button data-pref="vib" onclick="togglePref('vib')"><svg class="ic" aria-hidden="true"><use href="#i-vib"/></svg><span data-i="vibr"></span></button></div>
+ <div class="lang inline"><button data-l="0" onclick="setL(0)">FR</button><button data-l="1" onclick="setL(1)">EN</button><button data-l="2" onclick="setL(2)">עב</button></div>
+ <h3 data-i="install_t"></h3><p class="note" data-i="install_d"></p>
+ <p class="note" data-i="screen_on"></p>
+ <p class="note" data-i="gps_help"></p>
+</div></div>
 <div id="sosm" class="modal" role="dialog" aria-modal="true" aria-label="SOS"><div class="sheet"><h2>SOS</h2>
  <a class="tel" href="tel:100">Police<b>100</b></a><a class="tel" href="tel:101">MDA<b>101</b></a><a class="tel" href="tel:102">Fire<b>102</b></a>
  <button class="ghost" onclick="sosm.style.display='none'" aria-label="✕">✕</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.fx3d={celebrate(){},burst(){}}</script>
-<script src="js/i18n.js?v=16"></script>
-<script src="js/core.js?v=16"></script>
-<script src="js/heroes.js?v=16"></script>
-<script src="js/setup.js?v=16"></script>
-<script src="js/sentry.js?v=16"></script>
-<script src="js/config.js?v=16"></script>
-<script src="js/missions.js?v=16"></script>
-<script src="js/extract.js?v=16"></script>
-<script src="js/game.js?v=16"></script>
-<script type="module" src="js/fx3d.js?v=16"></script>
+<script type="module" src="app/main.js?v=17"></script>
 </body></html>

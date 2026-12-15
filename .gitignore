@@ -1,1 +1,5 @@
 images/personnages/
+
+tests/node_modules/
+tests/package-lock.json
+node_modules/
