@@ -8,6 +8,7 @@ let rawVibrate: ((p: VibratePattern) => boolean) | undefined;
 
 type Note = [freq: number, seconds: number];
 export const SOUNDS: Record<string, Note[]> = {
+  beat: [[110, 0.07], [88, 0.1]],
   near1: [[440, 0.12]],
   near2: [[660, 0.1], [660, 0.1]],
   near3: [[880, 0.09], [1180, 0.09], [880, 0.09], [1180, 0.09]],

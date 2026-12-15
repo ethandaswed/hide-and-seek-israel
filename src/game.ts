@@ -1,9 +1,9 @@
 // La partie : temps réel, carte, zone, pouvoirs, résultats.
 import { $, CH, ad, an, dist, esc, fmt, icon, map, mm, now, put, sb, setL, show, syncClock, t, toast, until } from './core';
 import { rule } from './config';
-import { detectLoop, discretionUI, xLoop } from './extract';
+import { detectLoop, discretionUI, heartbeat, xLoop } from './extract';
 import { banner, buzz, clearBanners, countdown, fx, prefUI, sound } from './fx';
-import { findMe, gpsTick, playerIcon, refreshFix, resetGps, setFollow, startGps, stopGps } from './gps';
+import { findMe, gpsTick, playerIcon, refreshFix, resetGps, setFollow, speedNow, startGps, stopGps } from './gps';
 import { pic, reveal } from './heroes';
 import { closeGame, drawMissions, missions } from './missions';
 import { ab, pwUI, powersInit } from './powers';
@@ -277,10 +277,10 @@ export function shrinkFx() {
 }
 export function outUI(z) {
   const b = $('out'),
-    d = state.pos ? dist(state.pos.lat, state.pos.lng, state.G.lat, state.G.lng) - z.r : 0,
+    d = state.pos ? dist(state.pos.lat, state.pos.lng, z.lat, z.lng) - z.r : 0,
     left = until(state.me.out_until),
     out = state.me.alive && z.el >= state.G.head_start_sec && (d > 0 || !!state.me.out_until);
-  $('edge').textContent = state.pos ? (d > 0 ? '+' : '') + fmt(Math.abs(d)) + ' ↔' : t('gpswait');
+  $('edge').textContent = state.pos ? t(d > 0 ? 'edge_out' : 'edge_in').replace('{n}', fmt(Math.abs(d))) : t('gpswait');
   b.style.display = out ? 'block' : 'none';
   const pen = rule('zone_penalty') || 'out';
   if (out)
@@ -367,6 +367,20 @@ export function loop() {
     startHint();
   }
   gpsTick();
+  if (state.G.mode == 'powers' && state.me.alive) {
+    const lievre = state.P.some((p) => p.role == 'hider' && p.hero == 'lievre' && p.alive);
+    if (state.me.role == 'hunter') {
+      if ((lievre || until(state.G.battue_until) > 0) && real - state.lastSp > 3000) {
+        state.lastSp = real;
+        spottedPoll();
+      }
+      if (until(state.me.pointe_until) > 0 && !state.pq) pointeLoop();
+    } else if (lievre && real - state.lastSi > 4000) {
+      state.lastSi = real;
+      showPoll();
+    }
+  }
+  battueGuard();
   if (real - state.lastChk > 5000) {
     state.lastChk = real;
     sb.rpc('check_end', { p_game: state.gid }).then();
@@ -389,12 +403,14 @@ export const EFFECTS = [
   ['lock_until', 'lock', 'fx_arrow'],
   ['pierce_until', 'pierce', 'fx_pierce'],
   ['blackout_until', 'blackout', 'fx_blackout'],
-  ['sprint_until', 'sprint', 'fx_sprint'],
+  ['pointe_until', 'sprint', 'fx_pointe'],
+  ['run_until', 'sprint', 'fx_run'],
+  ['battue_until', 'battue', 'fx_battue'],
   ['track_until', 'track', 'fx_track'],
   ['confine_until', 'confine', 'fx_confine'],
 ];
 export function effectsUI() {
-  const on = EFFECTS.map(([k, i, l]) => ({ k, i, l, s: until(k == 'confine_until' ? state.G[k] : state.me[k]) })).filter(
+  const on = EFFECTS.map(([k, i, l]) => ({ k, i, l, s: until(k == 'confine_until' || k == 'battue_until' ? state.G[k] : state.me[k]) })).filter(
     (e) => e.s > 0,
   );
   put(
@@ -476,12 +492,12 @@ export async function useSk(s) {
   }
   let msg = ad(k);
   const count = () => (data.count ? data.count + ' ' + t('near') : t('nobody'));
-  if (k == 'sprint') sprintDist(30);
+  if (k == 'sprint') pointeLoop();
   else if (k == 'lock' || k == 'spy') lockArrow(10);
   else if (k == 'track') trackHider(60);
   else if (k == 'hijack') liveHunters(30);
   else if (k == 'scanall') drawPts(data.pts, 10);
-  else if (k == 'battue' || k == 'chain') {
+  else if (k == 'chain') {
     drawPts(data.pts, 15);
     if (!data.pts.length) msg = t('nobody');
   } else if (k == 'drone') {
@@ -567,24 +583,88 @@ export function liveHunters(sec) {
   f();
   state.lt = setInterval(f, 2500);
 }
-export function sprintDist(sec) {
-  clearInterval(state.kt);
-  const end = Date.now() + sec * 1000,
-    a = $('arrow');
+/** Pointe : suit les 150 m à courir en 1 min, puis dessine le scan dès qu'il part */
+export function pointeLoop() {
+  clearInterval(state.pq);
+  const a = $('arrow');
   a.className = 'nodir';
-  a.lastChild.textContent = '…';
+  a.lastChild.textContent = '0 / 150 m';
   a.style.display = 'block';
+  const stop = () => {
+    clearInterval(state.pq);
+    state.pq = undefined;
+    a.style.display = 'none';
+  };
   const f = async () => {
-    if (Date.now() > end) {
-      clearInterval(state.kt);
-      a.style.display = 'none';
+    const { data } = await sb.rpc('pointe_state', { p_game: state.gid });
+    if (!data) return stop();
+    if (data.done) {
+      stop();
+      drawPts(data.pts, 15);
+      toast(an('sprint') + ' : ' + (data.pts.length ? data.pts.length + ' ' + t('near') : t('nobody')), 6000, 'sprint');
+      sound('power');
+      buzz(200);
       return;
     }
-    const { data } = await sb.rpc('sprint_dist', { p_game: state.gid });
-    a.lastChild.textContent = data ? '~' + data.dist + ' m' : '—';
+    a.lastChild.textContent = data.dist + ' / 150 m · ' + data.left + ' s';
   };
   f();
-  state.kt = setInterval(f, 2000);
+  state.pq = setInterval(f, 2000);
+}
+
+// ---------- Le Lièvre : les coureurs repérés ----------
+const SPOT = { run: '#ff9d2e', still: '#ff3b30' };
+/** Chasseur : les Fugitifs repérés en ce moment (ils courent avec un pouvoir du Lièvre, ou ils s'arrêtent pendant la Battue) */
+async function spottedPoll() {
+  const { data } = await sb.rpc('spotted', { p_game: state.gid });
+  if (!state.sg || !state.gm.hasLayer(state.sg)) state.sg = L.layerGroup().addTo(state.gm);
+  state.sg.clearLayers();
+  (data || []).forEach((p) => {
+    const c = SPOT[p.k];
+    L.circle([p.lat, p.lng], { radius: 45, color: c, fillColor: c, fillOpacity: 0.3, interactive: false }).addTo(state.sg);
+    L.circleMarker([p.lat, p.lng], { radius: 7, color: '#fff', fillColor: c, fillOpacity: 1, interactive: false }).addTo(state.sg);
+  });
+  const any = !!data?.length;
+  if (any && !state.spSeen) {
+    toast(t(data.some((p) => p.k == 'still') ? 'spot_still' : 'spot_run'), 3000, 'target');
+    buzz(150);
+  }
+  state.spSeen = any;
+}
+
+/** Fugitif : ce que le Grand Show d'un coéquipier te donne (indice à 30 s, Chasseurs repérés à 2 min) */
+async function showPoll() {
+  const { data } = await sb.rpc('show_info', { p_game: state.gid });
+  if (!data) return;
+  if (data.hint && state.showKey != data.key) {
+    state.showKey = data.key;
+    drawArea(data.hint, '#ff9d2e');
+    toast(t(data.hint.exit ? 'show_exit' : 'show_hint'), 6000, 'sprint');
+    buzz(150);
+  }
+  if (data.hunters && state.showKey2 != data.key) {
+    state.showKey2 = data.key;
+    const g = L.layerGroup().addTo(state.gm);
+    data.hunters.forEach((p) =>
+      L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', fillColor: '#e10600', fillOpacity: 1, interactive: false }).addTo(g),
+    );
+    setTimeout(() => state.gm.removeLayer(g), 10000);
+    toast(t('show_hunters'), 6000, 'sprint');
+    buzz(150);
+  }
+}
+
+/** Fugitif pendant une Battue : prévient quand tu t'arrêtes (au bout de 3 s à l'arrêt, les Chasseurs te voient) */
+function battueGuard() {
+  const on = until(state.G.battue_until) > 0 && state.me.role == 'hider' && state.me.alive,
+    v = on ? speedNow() : null;
+  if (v == null || v >= 0.8) return void (state.stillAt = 0);
+  if (!state.stillAt) state.stillAt = Date.now();
+  if (Date.now() - state.stillAt > 1200 && Date.now() - state.stillWarn > 1500) {
+    state.stillWarn = Date.now();
+    toast(t('b_run'), 1400, 'alert');
+    buzz(120);
+  }
 }
 export function lockArrow(sec) {
   clearInterval(state.kt);
@@ -651,7 +731,7 @@ export function onEvent(e) {
   }
   if (e.msg == 'signal') drawSignal(e);
   if (e.msg == 'scare') drawScare(e);
-  if (['confine', 'blackout', 'revive', 'recharge', 'sabotage'].includes(e.msg)) load();
+  if (['confine', 'blackout', 'revive', 'recharge', 'sabotage', 'battue'].includes(e.msg)) load();
   if (e.msg == 'coop') {
     state.lastCo = 0;
     banner(t('b_team'), 'users', 'team', t('coopreward'));
@@ -709,6 +789,7 @@ export function endGame() {
     clearTimeout($('toast').t);
     $('toast').style.display = 'none';
     stopGps();
+    heartbeat(0);
     clearInterval(window.tk);
     state.wake?.release().catch(() => {});
     $('lock').style.display = 'none';

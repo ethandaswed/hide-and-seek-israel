@@ -1,5 +1,5 @@
 // La position du joueur : suivie en continu, affichée en douceur, envoyée au serveur sans vider la batterie.
-import { $, dist, now, sb, t, toast } from './core';
+import { $, dist, now, sb, t, toast, until } from './core';
 import { pic } from './heroes';
 import { state } from './state';
 import type { LatLng } from './types';
@@ -12,6 +12,7 @@ let lastFixAt = 0;
 let lastAsk = 0;
 let lastRestart = 0;
 let sent: (LatLng & { at: number }) | null = null;
+const track: { lat: number; lng: number; at: number }[] = []; // les dernières mesures, pour la vitesse
 
 /** Le point du joueur, avec le portrait de son personnage et une couleur selon son équipe */
 export function playerIcon() {
@@ -47,7 +48,9 @@ function gpsMessage(key: string | null) {
 }
 
 export function onFix(p: GeolocationPosition) {
-  const next = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() };
+  const next = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now(), v: p.coords.speed };
+  track.push(next);
+  while (track.length > 1 && next.at - track[0].at > 4500) track.shift();
   const first = !state.pos;
   state.pos = next;
   lastFixAt = next.at;
@@ -80,6 +83,24 @@ function moveMarker(to: LatLng) {
   anim = requestAnimationFrame(step);
 }
 
+/** Vitesse en m/s : celle du GPS du téléphone, sinon calculée sur les ~4 dernières secondes. 0 si le GPS ne répond plus. */
+export function speedNow(): number | null {
+  const n = state.pos;
+  if (!n) return null;
+  if (Date.now() - n.at > 4000) return 0;
+  if (n.v != null && n.acc <= 50) return n.v;
+  const o = track[0];
+  if (!o || n.at - o.at < 3000) return null;
+  const d = dist(o.lat, o.lng, n.lat, n.lng);
+  return d < Math.max(4, n.acc * 0.6) ? 0 : d / ((n.at - o.at) / 1000);
+}
+
+/** Pendant une course ou une Battue, le serveur veut une position fraîche même quand le joueur ne bouge pas */
+function fastSend() {
+  const { me, G } = state;
+  return me.role == 'hider' ? until(me.run_until) > 0 || until(G.battue_until) > 0 : until(me.pointe_until) > 0;
+}
+
 /** Envoie la position si le joueur la partage : vite quand il marche, rarement quand il ne bouge pas */
 export function sendPosition() {
   const { pos, me, sharing, gid, G } = state,
@@ -87,8 +108,9 @@ export function sendPosition() {
   if (!pos || !sharing || !me?.alive || G?.status != 'running') return;
   const since = sent ? real - sent.at : Infinity,
     moved = sent ? dist(sent.lat, sent.lng, pos.lat, pos.lng) : Infinity;
-  if (since < SEND_MIN || (moved < 3 && since < SEND_STILL)) return;
+  if (since < SEND_MIN || (moved < 3 && since < (fastSend() ? SEND_MIN : SEND_STILL))) return;
   sent = { lat: pos.lat, lng: pos.lng, at: real };
+  const v = speedNow();
   sb.from('positions')
     .upsert({
       player_id: me.id,
@@ -99,6 +121,7 @@ export function sendPosition() {
       // une mesure trop ancienne est signalée comme imprécise : elle ne sert à aucune sanction
       acc: real - pos.at < 180000 ? pos.acc : 999,
       age: Math.round((real - pos.at) / 1000),
+      spd: v != null && Number.isFinite(v) ? Math.round(v * 100) / 100 : null,
       updated_at: new Date(now()).toISOString(),
     })
     .then(({ error }: { error: any }) => {

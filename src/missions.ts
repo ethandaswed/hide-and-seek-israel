@@ -44,6 +44,7 @@ export function missions(z) {
       if (!data) return;
       if (state.MS?.phase != data.phase) {
         closeGame();
+        state.sel = -1;
         if (!data.none) {
           toast(t('newmission'), 3000, 'solo');
           $('misb').classList.add('new');
@@ -72,24 +73,56 @@ export function missions(z) {
   coopUI();
 }
 
+/** La mission solo que le joueur regarde : celle où il est arrivé, sinon celle qu'il a choisie, sinon la plus proche */
+export function selMission() {
+  const open = state.MS && !state.MS.none && state.MS.list ? state.MS.list.filter((x) => !x.done) : [];
+  if (!open.length) return null;
+  const spot = (x) => x.pts[x.step],
+    far = (x) => (state.pos ? dist(state.pos.lat, state.pos.lng, spot(x).lat, spot(x).lng) : 0),
+    here = open.find((x) => near(spot(x)));
+  if (here) return here;
+  let pick = open.find((x) => x.idx === state.sel);
+  if (!pick) {
+    pick = [...open].sort((p, q) => far(p) - far(q))[0];
+    state.sel = pick.idx;
+  }
+  return pick;
+}
+
+/** Le joueur choisit une mission, sur la carte ou dans la liste */
+export function pick(idx: number) {
+  state.sel = idx;
+  drawMissions();
+  missionUI(zone());
+}
+
 export function drawMissions() {
   if (!state.gm) return;
   if (state.msLayer) state.msLayer.remove();
   state.msLayer = L.layerGroup().addTo(state.gm);
-  const spot = (p, color, label, who) => {
-    L.circle([p.lat, p.lng], { radius: state.G.mission_dist || 25, color, weight: 3, fillOpacity: 0.2 }).addTo(state.msLayer);
-    L.marker([p.lat, p.lng], {
-      interactive: false,
+  const spot = (p, color, label, who, extra = '', onPick?: () => void, ic?: string) => {
+    L.circle([p.lat, p.lng], { radius: state.G.mission_dist || 25, color, weight: extra ? 4 : 3, fillOpacity: extra ? 0.28 : 0.12 }).addTo(state.msLayer);
+    const mk = L.marker([p.lat, p.lng], {
+      interactive: !!onPick,
       icon: L.divIcon({
-        className: 'spot ' + who,
-        html: '<b style="background:' + color + '">' + icon(who == 'solo' ? 'solo' : 'users') + label + '</b>',
+        className: 'spot ' + who + ' ' + extra,
+        html: '<b style="background:' + color + '">' + icon(ic || (who == 'solo' ? 'solo' : 'users')) + label + '</b>',
         iconSize: [34, 34],
         iconAnchor: [17, 17],
       }),
     }).addTo(state.msLayer);
+    if (onPick) mk.on('click', onPick);
   };
-  if (state.MS && !state.MS.none && !state.MS.done && state.MS.phase == zone().slot)
-    spot(state.MS.pts[state.MS.step], '#ffd23e', state.MS.pts.length > 1 ? state.MS.step + 1 : '', 'solo');
+  if (state.MS && !state.MS.none && state.MS.phase == zone().slot) {
+    const cur = selMission(),
+      many = state.MS.list.length > 1;
+    state.MS.list
+      .filter((x) => !x.done)
+      .forEach((x) => {
+        const on = cur?.idx === x.idx;
+        spot(x.pts[x.step], on ? '#ffd23e' : '#b79a2e', many ? x.idx + 1 : x.pts.length > 1 ? x.step + 1 : '', 'solo', on ? 'sel' : 'dim', () => pick(x.idx), MI[x.type]);
+      });
+  }
   if (state.CO && !state.CO.done && state.CO.phase == zone().slot)
     state.CO.pts.forEach((p, i) => spot(p, '#a56bff', state.CO.pts.length > 1 ? 'AB'[i] : '', 'team'));
 }
@@ -106,57 +139,87 @@ function approach(el: HTMLElement, p: LatLng) {
 
 // La carte est créée une fois par étape ; seules la distance et la disponibilité changent ensuite
 export function missionUI(z) {
-  const el = $('mis');
-  if (!state.MS || state.MS.phase != z.slot) {
+  const el = $('mis'),
+    MS = state.MS;
+  if (!MS || MS.phase != z.slot) {
     put(el, '<div class="mc done">' + icon('flag') + '<span>' + t('nomission') + '</span></div>');
     el._k = null;
     return;
   }
-  if (state.MS.none) {
+  if (MS.none) {
     put(el, '<div class="mc done">' + icon('check') + '<span>' + t('nomore') + '</span></div>');
     el._k = null;
     return;
   }
-  const key = [state.MS.phase, state.MS.step, state.MS.done, state.MS.skips, state.LG, state.MS.pts[state.MS.step].lat].join();
+  const list: any[] = MS.list || [],
+    m = selMission();
+  if (!m) {
+    if (el._k !== 'alldone') {
+      el._k = 'alldone';
+      el.innerHTML = '<div class="mc done">' + icon('check') + '<span>' + t('done') + ' · ' + t('nextm') + ' <b class="mt"></b></span></div>';
+    }
+    el.querySelector('.mt').textContent = mm(z.mnext);
+    return;
+  }
+  const key = [MS.phase, m.idx, m.step, m.skips, state.LG, list.map((x) => x.idx + ':' + (x.done ? 1 : 0) + ':' + x.step).join('|'), m.pts[m.step].lat].join();
   if (el._k !== key) {
     el._k = key;
     el._h = null;
     el.from = 0;
-    const p = state.MS.pts[state.MS.step];
-    el.innerHTML = state.MS.done
-      ? '<div class="mc done">' + icon('check') + '<span>' + t('done') + ' · ' + t('nextm') + ' <b class="mt"></b></span></div>'
-      : '<div class="mc"><div class="mh"><span class="badge solo">' +
-        icon(MI[state.MS.type] || 'solo') +
-        '</span><b>' +
-        t('g_' + state.MS.type) +
-        '</b><span class="rew">' +
-        icon('show') +
-        t(state.MS.rew) +
-        '</span><span class="mt"></span></div><p>' +
-        t('x_' + state.MS.type) +
-        '</p><div class="mdist"><i aria-hidden="true">⬆</i><b></b></div><div class="bar"><i></i></div>' +
-        '<button class="red act">' +
-        icon('bolt') +
-        t('activateobj') +
-        '</button><div class="mf"><small class="md"></small>' +
-        (state.MS.skips ? '<button class="link mskip">' + t('unreachable') + ' (' + state.MS.skips + ')</button>' : '') +
-        '</div><small class="safe">' +
-        esc(state.me.name) +
-        ' · ' +
-        t(p.safe ? 'safeorg' : 'msafe') +
-        '</small></div>';
+    const p = m.pts[m.step],
+      chips =
+        list.length > 1
+          ? '<div class="mlist">' +
+            list
+              .map(
+                (x) =>
+                  '<button class="mchip' + (x.idx == m.idx ? ' on' : '') + (x.done ? ' done' : '') + '" data-i="' + x.idx + '">' +
+                  icon(x.done ? 'check' : MI[x.type] || 'solo') + '<span>' + (x.idx + 1) + '</span><em></em></button>',
+              )
+              .join('') +
+            '</div><p class="pickm">' + t('pickm') + '</p>'
+          : '';
+    el.innerHTML =
+      chips +
+      '<div class="mc"><div class="mh"><span class="badge solo">' +
+      icon(MI[m.type] || 'solo') +
+      '</span><b>' +
+      t('g_' + m.type) +
+      '</b><span class="rew">' +
+      icon('show') +
+      t(m.rew) +
+      '</span><span class="mt"></span></div><p>' +
+      t('x_' + m.type) +
+      '</p><div class="mdist"><i aria-hidden="true">⬆</i><b></b></div><div class="bar"><i></i></div>' +
+      '<button class="red act">' +
+      icon('bolt') +
+      t('activateobj') +
+      '</button><div class="mf"><small class="md"></small>' +
+      (m.skips ? '<button class="link mskip">' + t('unreachable') + ' (' + m.skips + ')</button>' : '') +
+      '</div><small class="safe">' +
+      esc(state.me.name) +
+      ' · ' +
+      t(p.safe ? 'safeorg' : 'msafe') +
+      '</small></div>';
     el.querySelector<HTMLButtonElement>('.act')?.addEventListener('click', activate);
     el.querySelector<HTMLButtonElement>('.mskip')?.addEventListener('click', skipMission);
+    el.querySelectorAll<HTMLButtonElement>('.mchip').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.i)));
   }
   el.querySelector('.mt').textContent = mm(z.mnext);
-  if (state.MS.done) return;
-  const spot = state.MS.pts[state.MS.step],
-    ok = near(spot);
-  approach(el, spot);
-  el.querySelector<HTMLElement>('.act').style.display = ok ? '' : 'none';
-  el.querySelector('.md').textContent = ok ? t('onspot') : t('goclose');
+  // distance à chaque mission, dans la liste
+  el.querySelectorAll<HTMLElement>('.mchip').forEach((b) => {
+    const x = list.find((q) => q.idx == +b.dataset.i);
+    b.querySelector('em').textContent = x && !x.done && state.pos ? fmt(dist(state.pos.lat, state.pos.lng, x.pts[x.step].lat, x.pts[x.step].lng)) : '';
+  });
+  const spot = m.pts[m.step],
+    ok = near(spot),
+    card = el.querySelector<HTMLElement>('.mc');
+  approach(card, spot);
+  card.querySelector<HTMLElement>('.act').style.display = ok ? '' : 'none';
+  card.querySelector<HTMLElement>('.mdist').style.display = ok ? 'none' : '';
+  card.querySelector('.md').textContent = ok ? t('onspot') : t('goclose');
   // Arrivée sur le point : notification claire, une fois
-  const id = state.gid + ':' + state.MS.phase + ':' + state.MS.step;
+  const id = state.gid + ':' + MS.phase + ':' + m.idx + ':' + m.step;
   if (ok && arrivedAt != id) {
     arrivedAt = id;
     banner(t('b_arrived'), 'check', 'win', t('b_tap'));
@@ -166,9 +229,11 @@ export function missionUI(z) {
 }
 
 export async function skipMission() {
-  const { data, error } = await sb.rpc('mission_skip', { p_game: state.gid });
+  const cur = selMission();
+  if (!cur) return;
+  const { data, error } = await sb.rpc('mission_skip', { p_game: state.gid, p_idx: cur.idx });
   if (error || !data || data.fail) return toast(t(data?.fail || 'noskip'), 3000, 'alert');
-  state.MS = data;
+  state.MS.list = state.MS.list.map((x) => (x.idx == data.idx ? data : x));
   drawMissions();
   toast(t('newpoint'), 3000, 'pin');
 }
@@ -181,7 +246,10 @@ export function closeGame() {
 }
 
 export async function activate() {
-  const { data, error } = await sb.rpc('mission_start', { p_game: state.gid });
+  const cur = selMission();
+  if (!cur) return;
+  state.mgIdx = cur.idx;
+  const { data, error } = await sb.rpc('mission_start', { p_game: state.gid, p_idx: cur.idx });
   if (error || !data) return;
   if (data.fail) return toast(t(data.fail), 3000, 'alert');
   buzz(60);
@@ -189,16 +257,18 @@ export async function activate() {
 }
 
 export async function finish(answer: string) {
-  const { data, error } = await sb.rpc('mission_finish', { p_game: state.gid, p_answer: answer });
+  const { data, error } = await sb.rpc('mission_finish', { p_game: state.gid, p_answer: answer, p_idx: state.mgIdx });
   closeGame();
   if (error || !data) return;
   if (data.fail) return toast(t(data.fail), 3500, 'alert');
+  const mine = state.MS.list.find((x) => x.idx == state.mgIdx);
   if (data.step != null) {
-    state.MS.step = data.step;
+    mine.step = data.step;
     drawMissions();
-    return toast(t('nextstep') + ' ' + (data.step + 1) + '/' + state.MS.pts.length, 3000, 'pin');
+    return toast(t('nextstep') + ' ' + (data.step + 1) + '/' + mine.pts.length, 3000, 'pin');
   }
-  state.MS.done = true;
+  mine.done = true;
+  state.sel = -1; // la mission suivante : la plus proche
   drawMissions();
   fx('check');
   banner(t('b_mission'), 'check', 'win', t('reward') + ' : ' + t(data.rew));
@@ -386,7 +456,8 @@ export function openGame(d) {
       let s = need + 1;
       body.innerHTML = '<p>' + t('h_hold').replace('{n}', String(need)) + '</p><div class="big code">' + need + '</div>';
       const id = setInterval(() => {
-        if (!near(state.MS.pts[state.MS.step])) {
+        const cur = state.MS.list.find((x) => x.idx == state.mgIdx);
+        if (!near(cur.pts[cur.step])) {
           closeGame();
           return toast(t('far'), 3000, 'alert');
         }

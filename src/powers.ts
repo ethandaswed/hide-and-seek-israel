@@ -38,15 +38,15 @@ export function pwUI() {
       st = ready ? t('avail') : mm(cd);
       p = ready ? 100 : 100 * (1 - cd / cooldown(a));
       e.disabled = !ready;
-      uses = '∞';
+      uses = '';
     } else {
       const max = rule('ult_uses') || 1,
         left = state.me.ult_used ? 0 : Math.max(0, max - (state.me.ult_count || 0));
       ready = left > 0;
-      st = t(left ? 'ult' : 'used');
+      st = left ? t('ult') + (max > 1 ? ' · ' + left + ' ' + t('uses_left') : '') : t('used');
       p = (100 * left) / max;
       e.disabled = !left;
-      uses = '×' + left;
+      uses = '';
     }
     put(
       e,

@@ -74,7 +74,7 @@ export const CH = {
   pisteur: { n: 'Pisteur', e: '🐾', c: '#c98a4b', h: ['prints', 'sabotage'], x: ['prints', 'sabotage'] },
   commandant: { n: 'Commandant', e: '🎖', c: '#ffd400', h: ['flare', 'blackout'], x: ['flare', 'blackout'] },
 };
-export const CD = { camera: 180, alarm: 180, lock: 600 }; // recharge en secondes (180 par défaut)
+export const CD = { camera: 180, alarm: 180, lock: 600, sprint: 480, decoy: 480 }; // recharge en secondes (180 par défaut)
 export const an = (a) => t('a_' + a).split(' — ')[0],
   ad = (a) => t('a_' + a).split(' — ')[1] || '';
 // ---------- Langue et navigation ----------
@@ -85,7 +85,7 @@ export function setL(i) {
   document.documentElement.dir = i == 2 ? 'rtl' : 'ltr';
   document.querySelectorAll<HTMLInputElement>('[data-i]').forEach((e) => (e.textContent = t(e.dataset.i)));
   document.querySelectorAll<HTMLInputElement>('[data-aria]').forEach((e) => e.setAttribute('aria-label', t(e.dataset.aria)));
-  $('fc').placeholder = '00000';
+  $('fc').placeholder = t('code_ph');
   $('fc').setAttribute('aria-label', t('found'));
   $('city').placeholder = t('city');
   document.querySelectorAll<HTMLButtonElement>('.lang button').forEach((b) => {

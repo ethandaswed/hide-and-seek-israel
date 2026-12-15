@@ -1,7 +1,7 @@
 // L'écran de jeu : un seul objectif à la fois, les volets (missions, menu, pouvoirs) et le bouton « Tu es arrivé ».
 import { $, dist, esc, fmt, icon, put, t } from './core';
 import { findMe, setFollow } from './gps';
-import { activate, near } from './missions';
+import { activate, near, selMission } from './missions';
 import { xStart } from './extract';
 import { state } from './state';
 import type { LatLng } from './types';
@@ -59,13 +59,17 @@ export function goal(z: Zone, out: boolean, inBan: boolean): Goal {
   const { G, me, MS, CO, X } = state;
   if (!me.alive) return { text: t('goal_spec'), icon: 'users' };
   if (inBan) return { text: t('goal_ban'), icon: 'stop', cls: 'warn' };
-  if (out) return { text: t('goal_zone'), icon: 'alert', cls: 'warn', to: { lat: G.lat, lng: G.lng }, tap: showZone };
+  if (out) return { text: t('goal_zone'), icon: 'alert', cls: 'warn', to: { lat: z.lat, lng: z.lng }, tap: showZone };
+  // La zone va se déplacer : où aller (tout le monde, chasseurs compris, doit y être à temps)
+  if (!z.fixed && !G.extract && z.next <= 45 && state.pos && dist(state.pos.lat, state.pos.lng, z.nlat, z.nlng) > z.nr - 10)
+    return { text: t('goal_nextzone'), icon: 'alert', cls: 'warn', to: { lat: z.nlat, lng: z.nlng }, tap: showZone };
   if (me.role == 'hunter') return { text: t('goal_hunt'), icon: 'target', tap: showZone };
   if (z.el < G.head_start_sec) return { text: t('goal_gohide'), icon: 'eye-off', tap: showZone };
   if (G.extract && X?.points.length) return { text: t('goal_exit'), icon: 'exit', to: nearest(X.points), tap: findMe };
-  const solo = MS && !MS.none && !MS.done && MS.phase == z.slot ? MS.pts[MS.step] : null;
+  const cur = MS && MS.phase == z.slot ? selMission() : null,
+    solo = cur ? cur.pts[cur.step] : null;
   if (solo && near(solo)) return { text: t('goal_arrived'), icon: 'check', cls: 'go', tap: missionsSheet };
-  if (solo) return { text: t('goal_mission').replace('{n}', t('g_' + MS.type)), icon: 'flag', to: solo, tap: missionsSheet };
+  if (solo) return { text: t('goal_mission').replace('{n}', t('g_' + cur.type)), icon: 'flag', to: solo, tap: missionsSheet };
   if (CO && !CO.done && CO.phase == z.slot)
     return { text: t('goal_coop').replace('{n}', t('gc_' + CO.type)), icon: 'users', to: nearest(CO.pts), tap: missionsSheet };
   if (G.extract) return { text: t('goal_clues'), icon: 'search', tap: missionsSheet };
@@ -106,7 +110,7 @@ function arriveUI(z: Zone) {
     kind = 'exit';
     title = t('x_start');
     sub = t('goal_arrived');
-  } else if (mine && MS && !MS.none && !MS.done && MS.phase == z.slot && near(MS.pts[MS.step])) {
+  } else if (mine && MS && MS.phase == z.slot && selMission() && near(selMission().pts[selMission().step])) {
     kind = 'mission';
     title = t('goal_arrived');
     sub = t('start_game_btn');

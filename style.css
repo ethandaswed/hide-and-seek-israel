@@ -121,7 +121,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .zh.e{background:var(--cyan);border-color:#fff}
 .zok{margin-top:var(--sp2)}
 .safety{display:flex;gap:var(--sp2);align-items:flex-start;color:var(--m);font-size:.9rem;margin:10px 0 0;line-height:1.3}.safety .ic{color:var(--green);width:18px;height:18px}
-.zone-out{fill:#ff1f4b;fill-opacity:.2}
+.zone-out{fill:#6b0018;fill-opacity:.42;animation:storm 3.2s ease-in-out infinite alternate}
+@keyframes storm{from{fill-opacity:.34}to{fill-opacity:.5}}
 .zone-ring{stroke:var(--cyan);stroke-width:4;filter:drop-shadow(0 0 7px var(--cyan));animation:ringglow 1.8s ease-in-out infinite alternate}
 .zone-next{stroke:#fff;stroke-opacity:.8}
 @keyframes ringglow{from{stroke-opacity:.7}to{stroke-opacity:1;stroke-width:6}}
@@ -586,3 +587,23 @@ details.cat[hidden],.cbody [hidden]{display:none}
 .hsel{width:auto;max-width:130px;min-height:44px;padding:6px 8px;font-size:.9rem}
 #lobby .pl{flex-wrap:wrap}
 .gm.pl-obj{border-color:#2eff6a}.gm.pl-exit{border-color:#ff9d00}.gm.pl-ban{border-color:#ff2a2a}
+
+/* Plusieurs missions à la fois : liste de choix et points sur la carte */
+.mlist{display:flex;gap:var(--sp2,8px);margin-bottom:var(--sp2,8px)}
+.mchip{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #ffd23e44;background:#0b0b0fcc;color:#fff;font-weight:800;cursor:pointer}
+.mchip .ic{width:22px;height:22px;color:var(--yellow,#ffd23e)}
+.mchip em{font-style:normal;font-size:.72rem;font-weight:600;color:var(--m,#9aa);min-height:1em;direction:ltr}
+.mchip.on{border-color:#ffd23e;box-shadow:0 0 14px #ffd23e66;background:#ffd23e1f}
+.mchip.done{opacity:.55}.mchip.done .ic{color:var(--green,#3dff9a)}
+.pickm{margin:0 0 var(--sp2,8px);font-size:.8rem;color:var(--m,#9aa);text-align:center}
+.spot.dim b{opacity:.8;animation:none;transform:scale(.88)}
+.spot.sel b{transform:scale(1.18);border-width:3px;z-index:2}
+.leaflet-marker-icon.spot.solo{cursor:pointer}
+
+/* Cœur qui bat : les bords de l'écran pulsent en rouge, de plus en plus fort quand un fugitif approche */
+#vig{position:fixed;inset:0;z-index:700;pointer-events:none;opacity:0;box-shadow:inset 0 0 110px 26px #ff1f4b}
+#game[data-hb="1"]{--hb:.22}#game[data-hb="2"]{--hb:.4}#game[data-hb="3"]{--hb:.65}
+#game.beat #vig{animation:hbeat .55s ease-out}
+@keyframes hbeat{0%{opacity:0}18%{opacity:var(--hb,.4)}40%{opacity:calc(var(--hb,.4)*.35)}58%{opacity:calc(var(--hb,.4)*.8)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#game.beat #vig{animation:none}.zone-out{animation:none}}
+.pwc .uses{font-size:.78rem;top:6px}.pwc .uses:empty{display:none}

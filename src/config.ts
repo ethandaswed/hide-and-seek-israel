@@ -113,7 +113,7 @@ export const CATS: [string, string, string[], (() => boolean)?][] = [
   [
     'mis',
     'bolt',
-    ['missions', 'm_solo', 'm_coop', 'm_time', 'coop_need', 'm_random', 'm_repeat', 'reward', 'clue_per'],
+    ['missions', 'm_solo', 'm_choices', 'm_coop', 'm_time', 'coop_need', 'm_random', 'm_repeat', 'reward', 'clue_per'],
   ],
   [
     'ext',
@@ -180,6 +180,7 @@ export const WHEN = {
   det_min: () => val('detect') && val('disc'),
   coop_disc: () => val('detect') && val('disc'),
   m_solo: () => val('missions'),
+  m_choices: () => val('missions'),
   m_coop: () => val('missions'),
   m_time: () => val('missions'),
   coop_need: () => val('missions'),

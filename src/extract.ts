@@ -9,9 +9,32 @@ import { state } from './state';
 
 // ---------- Détection : réservée aux chasseurs, sans position ni direction ----------
 
+let hbTimer: any,
+  hbLvl = 0;
+/** Le cœur bat de plus en plus vite quand un fugitif est proche : son, vibration et bords de l'écran qui pulsent */
+export function heartbeat(lvl: number) {
+  if (lvl == hbLvl) return;
+  hbLvl = lvl;
+  clearInterval(hbTimer);
+  const g = $('game');
+  g.dataset.hb = String(lvl);
+  if (!lvl) return void g.classList.remove('beat');
+  const beat = () => {
+    if (state.cur != 'game' || !state.me?.alive || state.G?.status != 'running') return heartbeat(0);
+    g.classList.remove('beat');
+    void g.offsetWidth;
+    g.classList.add('beat');
+    if (rule('det_sound') !== false) sound('beat');
+    if (rule('det_vib') !== false) buzz(lvl == 3 ? 70 : 40);
+  };
+  beat();
+  hbTimer = setInterval(beat, [0, 1300, 900, 560][lvl]);
+}
+
 export function detectLoop(z) {
   const on = state.G.detect && state.me.role == 'hunter' && state.me.alive && z.el >= state.G.head_start_sec;
   if (!on) {
+    heartbeat(0);
     state.detPeak = 0;
     put($('detect'), '');
     $('detect').className = '';
@@ -39,6 +62,7 @@ export function onDetect(d) {
   } else if (lvl < state.detPeak && Date.now() - state.detAt > 15000) state.detPeak = lvl;
   e.className = 'l' + lvl;
   $('game').classList.toggle('threat', lvl == 3);
+  heartbeat(lvl);
   put(
     e,
     lvl

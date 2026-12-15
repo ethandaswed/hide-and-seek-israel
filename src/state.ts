@@ -46,7 +46,9 @@ export const state = {
   errAt: 0,
   searching: false,
   // Missions
-  MS: null as any,
+  MS: null as any, // { phase, list: [missions solo de l'étape] }
+  sel: -1, // numéro de la mission solo choisie
+  mgIdx: 0, // mission dont le mini-jeu est ouvert
   CO: null as any,
   lastMs: 0,
   lastCo: 0,
@@ -75,6 +77,8 @@ export const state = {
   hc: undefined as any,
   tg: undefined as any,
   drad: 0,
+  dlat: 0, // centre du cercle tel que dessiné (il glisse vers le nouveau centre)
+  dlng: 0,
   watch: undefined as number,
   warned: -1,
   lastPh: null as number,
@@ -89,6 +93,15 @@ export const state = {
   lt: undefined as any,
   kt: undefined as any,
   tt: undefined as any,
+  pq: undefined as any, // suivi de la Pointe (Lièvre chasseur)
+  sg: undefined as any, // calque des Fugitifs repérés
+  spSeen: false,
+  lastSp: 0,
+  lastSi: 0,
+  showKey: '',
+  showKey2: '',
+  stillAt: 0, // depuis quand le Fugitif est à l'arrêt pendant une Battue
+  stillWarn: 0,
   TRAPS: [] as any[],
   BANS: [] as any[],
   banLayer: undefined as any,

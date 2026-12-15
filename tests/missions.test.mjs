@@ -115,7 +115,7 @@ test('missions solo : seulement les cinq types courts', async () => {
   const vus = new Set();
   for (let i = 0; i < 12; i++) {
     const g = await start(2);
-    for (const p of g.hidden) vus.add((await as(p.uid, `select mission_get($1) as v`, [g.id]))[0].v.type);
+    for (const p of g.hidden) for (const m of (await as(p.uid, `select mission_get($1) as v`, [g.id]))[0].v.list) vus.add(m.type);
   }
   for (const t of vus) assert.ok(['terminal', 'chest', 'wires', 'scan', 'hold'].includes(t), t);
 });
@@ -123,9 +123,9 @@ test('missions solo : seulement les cinq types courts', async () => {
 test('relier les fils : la bonne réponse valide la mission', async () => {
   const g = await start(2), [a] = g.hidden;
   const [{ v: m }] = await as(a.uid, `select mission_get($1) as v`, [g.id]);
-  await rows(`update hmissions set type = 'wires', rew = 'recharge' where player_id = $1`, [a.id]);
+  await rows(`update hmissions set type = 'wires', rew = 'recharge' where player_id = $1 and idx = 0`, [a.id]);
   await rows(`update players set skill_at = now() where id = $1`, [a.id]);
-  await place(g, a, m.pts[0]);
+  await place(g, a, m.list[0].pts[0]);
   const [{ v: jeu }] = await as(a.uid, `select mission_start($1) as v`, [g.id]);
   assert.equal(jeu.wires.length, 4);
   const reponse = [0, 1, 2, 3].map(couleur => jeu.wires.indexOf(couleur)).join('');
@@ -139,4 +139,74 @@ test('on ne voit pas les joueurs des parties des autres', async () => {
   const vus = await as(g1.hunter.uid, `select distinct game_id from players`);
   assert.deepEqual(vus.map(x => x.game_id), [g1.id]);
   assert.equal((await as(g2.hunter.uid, `select count(*)::int as n from players`))[0].n, 2);
+});
+
+const liste = async (p, g) => (await as(p.uid, `select mission_get($1) as v`, [g.id]))[0].v;
+
+test('3 missions sont proposées en même temps, de types et d’endroits différents', async () => {
+  const g = await start(2), [a] = g.hidden;
+  const v = await liste(a, g);
+  assert.equal(v.list.length, 3);
+  assert.deepEqual(v.list.map(m => m.idx), [0, 1, 2]);
+  assert.equal(new Set(v.list.map(m => m.type)).size, 3);
+  assert.equal(new Set(v.list.map(m => m.pts[0].lat + ',' + m.pts[0].lng)).size, 3);
+  assert.deepEqual((await liste(a, g)).list.map(m => m.type), v.list.map(m => m.type));  // la liste ne change pas
+});
+
+test('on choisit sa mission : la troisième d’abord, puis les autres', async () => {
+  const g = await start(2), [a] = g.hidden;
+  const { list } = await liste(a, g);
+  await rows(`update hmissions set type = 'scan', rew = 'p50' where player_id = $1`, [a.id]);
+  await rows(`update games set mission_dist = 25 where id = $1`, [g.id]);
+  // loin du point de la mission 2 : refusé
+  await place(g, a, list[0].pts[0]);
+  const [{ v: loin }] = await as(a.uid, `select mission_start($1, 2) as v`, [g.id]);
+  assert.equal(loin.fail, 'far');
+  // sur le point de la mission 2 : elle démarre, et seule elle se termine
+  await place(g, a, list[2].pts[0]);
+  await as(a.uid, `select mission_start($1, 2) as v`, [g.id]);
+  await rows(`update hmissions set started_at = now() - interval '60 seconds' where player_id = $1 and idx = 2`, [a.id]);
+  const [{ v: autre }] = await as(a.uid, `select mission_finish($1, null, 0) as v`, [g.id]);
+  assert.equal(autre.fail, 'restart');  // la mission 0 n'a pas été démarrée
+  const [{ v: fin }] = await as(a.uid, `select mission_finish($1, null, 2) as v`, [g.id]);
+  assert.equal(fin.done, true);
+  const apres = await liste(a, g);
+  assert.deepEqual(apres.list.map(m => m.done), [false, false, true]);
+  assert.equal((await joueur(a)).missions, 1);
+  // une mission faite ne se refait pas
+  const [{ v: encore }] = await as(a.uid, `select mission_start($1, 2) as v`, [g.id]);
+  assert.equal(encore, null);
+});
+
+test('changer de point une mission ne touche pas les autres, et ne tombe pas sur leur endroit', async () => {
+  const g = await start(2), [a] = g.hidden;
+  const { list } = await liste(a, g);
+  const [{ v: neuf }] = await as(a.uid, `select mission_skip($1, 1) as v`, [g.id]);
+  assert.equal(neuf.idx, 1);
+  const apres = (await liste(a, g)).list;
+  assert.deepEqual(apres[0].pts, list[0].pts);
+  assert.deepEqual(apres[2].pts, list[2].pts);
+  assert.notDeepEqual(apres[1].pts, list[1].pts);
+  assert.equal(apres[1].skips, 1);
+});
+
+test('le réglage « missions proposées » : 1 redonne l’ancien fonctionnement', async () => {
+  const g = await start(2), [a] = g.hidden;
+  await rows(`update games set cfg = cfg || '{"m_choices": 1}' where id = $1`, [g.id]);
+  assert.equal((await liste(a, g)).list.length, 1);
+});
+
+test('au changement d’étape, de nouvelles missions arrivent', async () => {
+  const g = await start(2), [a] = g.hidden;
+  const avant = await liste(a, g);
+  await rows(`update games set started_at = now() - interval '9 minutes' where id = $1`, [g.id]);
+  const apres = await liste(a, g);
+  assert.notEqual(apres.phase, avant.phase);
+  assert.equal(apres.list.length, 3);
+});
+
+test('le maximum de missions par fugitif est respecté', async () => {
+  const g = await start(2), [a] = g.hidden;
+  await rows(`update games set cfg = cfg || '{"m_solo": 2}' where id = $1`, [g.id]);
+  assert.equal((await liste(a, g)).list.length, 2);
 });

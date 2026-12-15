@@ -9,6 +9,7 @@ export interface LatLng {
 export interface Position extends LatLng {
   acc: number; // précision en mètres
   at: number; // heure de la mesure (ms)
+  v?: number | null; // vitesse donnée par le GPS du téléphone (m/s)
 }
 
 export interface Game {
@@ -41,8 +42,10 @@ export interface Game {
   started_at: string | null;
   ended_at: string | null;
   confine_until?: string | null;
+  battue_until?: string | null; // Battue du Lièvre en cours
   next_code?: string | null;
   winner?: Role | null;
+  zone_plan?: { lat: number; lng: number; r: number }[] | null; // un cercle par étape, tiré par le serveur au lancement
   cfg: Record<string, any>;
 }
 
