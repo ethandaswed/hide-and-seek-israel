@@ -114,7 +114,7 @@ export function show(id, np?) {
 // Vidéo « une partie complète » : le fichier (≈ 45 Mo) n’est téléchargé qu’au premier clic sur lecture
 export function openGameplay() {
   const v = $('gpvid') as HTMLVideoElement;
-  if (!v.getAttribute('src')) v.src = 'video/gameplay.mp4?v=1';
+  if (!v.getAttribute('src')) v.src = 'video/gameplay.mp4?v=2';
   $('gpv').style.display = 'flex';
 }
 export function closeGameplay() {
