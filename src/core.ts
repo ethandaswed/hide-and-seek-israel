@@ -112,14 +112,27 @@ export function show(id, np?) {
   if (was == 'demo' && id != 'demo') window.demoStop?.();
 }
 // Vidéo « une partie complète » : le fichier (≈ 45 Mo) n’est téléchargé qu’au premier clic sur lecture
+let gpOpen = false;
 export function openGameplay() {
   const v = $('gpvid') as HTMLVideoElement;
   if (!v.getAttribute('src')) v.src = 'video/gameplay.mp4?v=2';
   $('gpv').style.display = 'flex';
+  // Une entrée d'historique : le bouton retour du téléphone ferme la vidéo au lieu de quitter la page
+  if (!gpOpen) history.pushState({ s: state.cur, gp: 1 }, '');
+  gpOpen = true;
 }
-export function closeGameplay() {
+export function gameplayOpen() {
+  return gpOpen;
+}
+/** Cache la vidéo (sans toucher à l'historique) */
+export function hideGameplay() {
   ($('gpvid') as HTMLVideoElement).pause();
   $('gpv').style.display = 'none';
+  gpOpen = false;
+}
+export function closeGameplay() {
+  if (gpOpen && history.state?.gp) history.back(); // le popstate se charge de cacher la vidéo
+  else hideGameplay();
 }
 // Présentation « Découvrir le jeu » : chargée seulement à la demande, pour ne pas ralentir le site
 export async function openDemo() {

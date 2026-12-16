@@ -1,5 +1,5 @@
 // La partie : temps réel, carte, zone, pouvoirs, résultats.
-import { $, CH, ad, an, dist, esc, fmt, icon, map, mm, now, put, sb, setL, show, syncClock, t, toast, until } from './core';
+import { $, CH, ad, an, dist, esc, fmt, gameplayOpen, hideGameplay, icon, map, mm, now, put, sb, setL, show, syncClock, t, toast, until } from './core';
 import { rule } from './config';
 import { detectLoop, discretionUI, heartbeat, xLoop } from './extract';
 import { banner, buzz, clearBanners, countdown, fx, prefUI, sound } from './fx';
@@ -927,6 +927,7 @@ powersInit();
 
 // ---------- Connexion, navigation, démarrage ----------
 addEventListener('popstate', (e) => {
+  if (gameplayOpen()) return hideGameplay();
   if (closeSheet()) return void history.pushState({ s: state.cur }, '');
   if (state.cur == 'config') {
     history.pushState({ s: state.cur }, '');
