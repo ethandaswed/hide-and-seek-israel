@@ -52,7 +52,9 @@ export const map = (id, opt?) => {
   return m;
 };
 
+// Les notifications disparaissent toutes seules, vite : 4,5 s au plus
 export function toast(m, ms = 3000, ic?) {
+  ms = Math.min(ms, 4500);
   const e = $('toast');
   e.innerHTML = (ic ? icon(ic) : '') + '<span></span>';
   e.lastChild.textContent = m;

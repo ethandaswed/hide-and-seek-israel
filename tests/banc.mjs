@@ -14,7 +14,7 @@ grant usage on schema public to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on sequences to anon, authenticated;
 create publication supabase_realtime;`);
-const FILES = ['schema', ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15].map(v => 'migration_v' + v)];
+const FILES = ['schema', ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16].map(v => 'migration_v' + v)];
 for (const f of FILES) await db.exec(fs.readFileSync(new URL(`../${f}.sql`, import.meta.url), 'utf8'));
 
 export const rows = async (sql, p) => (await db.query(sql, p)).rows;

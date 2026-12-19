@@ -1,17 +1,23 @@
 // La partie : temps réel, carte, zone, pouvoirs, résultats.
 import { $, CH, ad, an, dist, esc, fmt, gameplayOpen, hideGameplay, icon, map, mm, now, put, sb, setL, show, syncClock, t, toast, until } from './core';
+import { alliesLoop, resetAllies, specBarUI } from './allies';
+import { armCompass, startConeLoop, stopConeLoop } from './compass';
+import { barUI, hideChipUI, initChrome, mapTimeUI, roleClasses } from './chrome';
 import { rule } from './config';
 import { detectLoop, discretionUI, heartbeat, xLoop } from './extract';
 import { banner, buzz, clearBanners, countdown, fx, prefUI, sound } from './fx';
 import { findMe, gpsTick, playerIcon, refreshFix, resetGps, setFollow, speedNow, startGps, stopGps } from './gps';
 import { pic, reveal } from './heroes';
+import { endImposter, fakeMissionsUI, impLoop, meetLoop, meetPoke } from './imposter';
 import { closeGame, drawMissions, missions } from './missions';
+import { announce, hobjLoop, revealLoop } from './objectives';
 import { ab, pwUI, powersInit } from './powers';
 import { closeTool, drawSentry, loadSentry, openTool } from './sentry';
 import { isHost, renderLobby } from './setup';
 import { closeConfig, configUI } from './config';
 import { state } from './state';
 import { closeSheet, goalUI, watchDock } from './ui';
+import { initRadio, radioTick, voiceStop, voiceSync } from './voice';
 import { createZone, drawZone, zone } from './zone';
 
 export { fx, zone };
@@ -25,12 +31,20 @@ export async function load() {
     sb.from('players').select().eq('game_id', state.gid),
   ]);
   if (n != state.loadN || !g.data || !p.data) return;
-  const before = new Map(state.P.map((x) => [x.id, x.alive]));
+  const before = new Map(state.P.map((x) => [x.id, x.alive])),
+    roleBefore = new Map(state.P.map((x) => [x.id, x.role]));
   state.G = g.data;
   state.P = p.data.sort((a, b) => (a.id < b.id ? -1 : 1));
   state.me = state.P.find((x) => x.user_id == state.uid);
   if (state.G.status != 'lobby')
     state.P.forEach((x) => {
+      // Contamination : mon camp change, mon canal vocal aussi
+      if (x.user_id == state.uid && roleBefore.get(x.id) == 'hider' && x.role == 'hunter') {
+        banner(t('b_contam'), 'skull', 'danger', t('b_contam_d'));
+        sound('found');
+        buzz([300, 100, 300]);
+        voiceSync(true);
+      }
       if (before.get(x.id) && !x.alive) announceOut(x);
       if (before.get(x.id) === false && x.alive && x.user_id == state.uid) {
         fetchCode();
@@ -64,6 +78,11 @@ export const fetchCode = () =>
 export function announceOut(x) {
   const why = t('r_' + (x.out_reason || 'found')),
     mine = x.user_id == state.uid;
+  // Mode Imposteur : une élimination reste secrète jusqu'au signalement ; le résultat d'un vote a son propre écran
+  if (state.G.imposter && (!mine || x.out_reason == 'voted')) {
+    if (mine) banner(t('b_youvoted'), 'skull', 'danger', t('b_youvoted_d'));
+    return;
+  }
   if (x.out_reason == 'extracted') {
     if (mine) banner(t('youescaped'), 'exit', 'win');
     else toast(x.name + ' : ' + why, 5000, 'exit');
@@ -100,6 +119,7 @@ export async function enter(id) {
     .channel('g' + id, { config: { presence: { key: state.uid } } })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'games', filter: 'id=eq.' + id }, load)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'players', filter: 'game_id=eq.' + id }, load)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'meetings', filter: 'game_id=eq.' + id }, () => meetPoke())
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events', filter: 'game_id=eq.' + id }, (p) =>
       onEvent(p.new),
     )
@@ -126,6 +146,8 @@ export function render(force?) {
     if (!state.me.role) return;
     if (state.cur != 'game') beginGame();
     roleUI();
+    roleClasses();
+    specBarUI();
     if (force) {
       drawSentry();
       drawMissions();
@@ -144,6 +166,7 @@ export async function leave() {
   if (state.G?.status == 'running' && state.me?.alive && !confirm(t('quitsure'))) return;
   await sb.rpc('leave_game', { p_game: state.gid });
   delete localStorage.g;
+  voiceStop();
   stopGps();
   clearInterval(window.tk);
   location.href = location.pathname;
@@ -167,6 +190,14 @@ export function beginGame() {
   clearBanners();
   lockScreen();
   prefUI();
+  initChrome();
+  initRadio();
+  armCompass();
+  startConeLoop();
+  resetAllies();
+  state.imp = state.meet = state.hobj = null;
+  barUI();
+  voiceSync(true);
   if (!state.gm) {
     state.gm = map('map', { zoomControl: false }).setView([state.G.lat, state.G.lng], 16);
     createZone();
@@ -176,7 +207,7 @@ export function beginGame() {
   }
   state.gm.invalidateSize();
   // Vue d'ensemble de la zone, puis la carte suit le joueur dès que le GPS répond
-  state.gm.fitBounds(state.zc.getBounds(), { paddingTopLeft: [16, 200], paddingBottomRight: [16, 220], animate: false });
+  state.gm.fitBounds(state.zc.getBounds(), { paddingTopLeft: [16, 70], paddingBottomRight: [16, 90], animate: false });
   setTimeout(() => state.gm.invalidateSize(), 100);
   watchDock();
   loadBans();
@@ -192,7 +223,7 @@ export function beginGame() {
     if (state.pos) findMe();
   }, 2500);
   startGps();
-  if (now() - Date.parse(state.G.started_at) < 9000) countdown(reveal);
+  if (now() - Date.parse(state.G.started_at) < 9000) countdown(state.G.imposter ? () => {} : reveal);
   if (state.me.role == 'hider') fetchCode();
 }
 // Zones interdites choisies par l'organisateur
@@ -222,25 +253,32 @@ export function banUI() {
 }
 export function roleUI() {
   const h = state.me.role == 'hider',
-    hiders = state.P.filter((p) => p.role == 'hider'),
+    imp = !!state.G.imposter,
+    spec = state.me.role == 'spectator',
+    // les fugitifs de départ : un fugitif contaminé a changé de camp mais reste dans la liste d'origine
+    hiders0 = state.P.filter((p) => (p.orig_role || p.role) == 'hider'),
+    hiders = hiders0.filter((p) => p.role == 'hider'),
     hero = state.G.mode == 'powers' && state.me.hero;
-  document.body.classList.toggle('hunter', !h);
+  document.body.classList.toggle('hunter', state.me.role == 'hunter');
   document.body.classList.toggle('hider', h);
-  const escaped = state.me.out_reason == 'extracted';
-  $('role').textContent = !state.me.alive ? t(escaped ? 'r_extracted' : 'dead') : t(h ? 'xr' : 'hr');
+  const escaped = state.me.out_reason == 'extracted',
+    irole = state.imp?.irole || 'civil';
+  $('role').textContent = spec ? t('spec_role') : !state.me.alive ? t(escaped ? 'r_extracted' : 'dead') : imp ? t('ir_' + irole) : t(h ? 'xr' : 'hr');
   $('rolename').textContent = hero ? CH[hero].n + ' · ' + state.me.name : state.me.name;
-  put($('meface'), hero ? '<img src="' + pic(hero) + '" alt="">' : icon(h ? 'eye-off' : 'target'));
+  put($('meface'), hero ? '<img src="' + pic(hero) + '" alt="">' : icon(imp ? (irole == 'imposteur' ? 'skull' : 'users') : spec ? 'users' : h ? 'eye-off' : 'target'));
   $('spec').textContent = t(escaped ? 'youescaped' : 'spectator');
-  $('hider').style.display = h && state.me.alive ? 'block' : 'none';
-  $('hunter').style.display = !h && state.me.alive ? 'block' : 'none';
+  $('hider').style.display = h && !imp && state.me.alive ? 'block' : 'none';
+  $('hunter').style.display = state.me.role == 'hunter' && state.me.alive ? 'block' : 'none';
   $('spec').style.display = state.me.alive ? 'none' : 'block';
   $('misrow').style.display = h && state.me.alive && (rule('missions') !== false || state.G.extract) ? 'flex' : 'none';
   $('stopb').style.display = state.G.host == state.uid ? '' : 'none';
   $('shb').classList.toggle('off', !state.sharing);
   $('shb').setAttribute('aria-pressed', String(state.sharing));
-  $('al').textContent = hiders.filter((p) => p.alive).length + '/' + hiders.length;
-  const out = hiders.filter((p) => !p.alive);
-  $('feed').style.display = out.length && (!h || !state.me.alive) ? 'block' : 'none';
+  // Imposteur : ni le nombre de joueurs en vie ni la liste des éliminés (ce serait révéler les éliminations)
+  $('alx').textContent = t(imp ? 'i_role' : 'left');
+  $('al').textContent = imp ? t('ir_' + irole) : hiders.filter((p) => p.alive).length + '/' + hiders0.length;
+  const out = hiders0.filter((p) => !p.alive && p.role == 'hider');
+  $('feed').style.display = !imp && out.length && (!h || !state.me.alive) ? 'block' : 'none';
   put(
     $('feed'),
     '<h4>' +
@@ -316,14 +354,22 @@ export function outUI(z) {
   return out;
 }
 
+const h0 = () => state.me.role == 'hider';
 export function loop() {
   if (!state.G || !state.me || state.G.status != 'running' || state.cur != 'game') return;
   const z = zone(),
     real = Date.now();
   drawZone(z);
-  const left = state.G.duration_min * 60 - z.el;
+  const imp = !!state.G.imposter,
+    left = state.G.duration_min * 60 + (state.G.extra_sec || 0) - z.el;
   $('tl').textContent = mm(left);
-  if (!state.G.extract) {
+  mapTimeUI(mm(left));
+  if (imp) {
+    // Imposteur : la barre montre l'avancée des objectifs des civils
+    $('nxl').textContent = t('i_tasks');
+    $('nx2').textContent = state.imp ? state.imp.done + '/' + state.imp.total : '—';
+    $('nx2').parentElement.classList.remove('soon');
+  } else if (!state.G.extract) {
     const n = z.fixed ? z.mnext : z.next;
     $('nxl').textContent = t(z.fixed ? 'nextm' : 'next');
     $('nx2').textContent = rule('missions') === false && z.fixed ? '—' : mm(n);
@@ -340,10 +386,14 @@ export function loop() {
   }
   const out = outUI(z),
     inBan = banUI();
-  detectLoop(z);
-  discretionUI();
-  xLoop(z);
+  if (!imp) {
+    detectLoop(z);
+    discretionUI();
+    xLoop(z);
+  }
   const lk = state.me.role == 'hunter' && state.me.alive && z.el < state.G.head_start_sec;
+  // Temps pour se cacher : le compte à rebours est visible par les fugitifs ET les chasseurs
+  hideChipUI(state.me.alive ? state.G.head_start_sec - z.el : 0, imp ? t('i_grace') : t(h0() ? 'hidechip_h' : 'hidechip_x'));
   $('lock').style.display = lk ? 'flex' : 'none';
   $('lockt').textContent = mm(state.G.head_start_sec - z.el);
   pwUI();
@@ -367,6 +417,12 @@ export function loop() {
     startHint();
   }
   gpsTick();
+  alliesLoop();
+  hobjLoop();
+  revealLoop();
+  impLoop();
+  meetLoop();
+  radioTick();
   if (state.G.mode == 'powers' && state.me.alive) {
     const lievre = state.P.some((p) => p.role == 'hider' && p.hero == 'lievre' && p.alive);
     if (state.me.role == 'hunter') {
@@ -385,7 +441,8 @@ export function loop() {
     state.lastChk = real;
     sb.rpc('check_end', { p_game: state.gid }).then();
   }
-  if (state.me.role == 'hider' && state.me.alive) missions(z);
+  if (imp && state.imp?.irole == 'imposteur' && state.me.alive) fakeMissionsUI();
+  else if (state.me.role == 'hider' && state.me.alive) missions(z);
   else {
     put($('mis'), '');
     put($('coop'), '');
@@ -724,7 +781,15 @@ export function drawScare(e) {
   setTimeout(() => state.gm.removeLayer(c), 30000);
 }
 export function onEvent(e) {
-  if (!state.me || e.team != state.me.role || (e.player_id && e.player_id != state.me.id)) return;
+  if (!state.me) return;
+  // Alerte pour tout le monde : objectif réussi, contamination…
+  if (e.team == 'all') {
+    if (e.msg == 'obj_coop' && state.me.role == 'hider') return; // les fugitifs ont déjà leur propre annonce
+    announce(e);
+    load();
+    return;
+  }
+  if (e.team != state.me.role || (e.player_id && e.player_id != state.me.id)) return;
   if (e.msg == 'coop_sync') {
     state.lastCo = 0;
     return;
@@ -790,13 +855,17 @@ export function endGame() {
     $('toast').style.display = 'none';
     stopGps();
     heartbeat(0);
+    voiceStop();
+    resetAllies();
+    stopConeLoop();
     clearInterval(window.tk);
     state.wake?.release().catch(() => {});
     $('lock').style.display = 'none';
   }
+  if (state.G.imposter) return void endImposter(first);
   const t0 = Date.parse(state.G.started_at),
     t1 = Date.parse(state.G.ended_at),
-    hiders = state.P.filter((p) => p.role == 'hider');
+    hiders = state.P.filter((p) => (p.orig_role || p.role) == 'hider');
   const rows = state.P.filter((p) => p.role)
     .map((p) => {
       const s = ((p.found_at ? Date.parse(p.found_at) : t1) - t0) / 1000;
@@ -824,7 +893,7 @@ export function endGame() {
     $('stats'),
     [
       [mm((t1 - t0) / 1000), 'duration'],
-      [hiders.filter((p) => p.out_reason == 'found').length + '/' + hiders.length, 'foundn'],
+      [hiders.filter((p) => p.out_reason == 'found' || p.contaminated).length + '/' + hiders.length, 'foundn'],
       [state.P.reduce((a, p) => a + p.missions, 0), 'mis'],
       state.G.extract
         ? [gone + '/' + hiders.length, 'escapedn']

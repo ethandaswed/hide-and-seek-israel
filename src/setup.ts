@@ -176,8 +176,9 @@ export async function createGame() {
     return toast(t('confirmfirst'));
   }
   const md = $('md').value,
-    ex = md == 'extract';
-  if (md != 'classic' && num('nh') + num('nx') > 10) return toast(t('max10'), 5000, 'alert');
+    ex = md == 'extract',
+    imp = md == 'imposter';
+  if (md != 'classic' && !imp && num('nh') + num('nx') > 10) return toast(t('max10'), 5000, 'alert');
   const code = gen();
   fx3d.burst();
   const { error } = await sb
@@ -194,18 +195,21 @@ export async function createGame() {
       duration_min: ex ? 30 : num('dur'),
       head_start_sec: num('hs'),
       shrink_sec: ex ? 240 : num('sh'),
-      mode: ex ? 'powers' : md,
+      mode: ex ? 'powers' : imp ? 'classic' : md,
       ...(ex ? { extract: true } : {}),
+      ...(imp ? { imposter: true } : {}),
     });
   if (error) return toast(error.message);
-  joinCode(code, $('pname').value);
+  // Imposteur : le serveur applique les réglages du mode (pas de chasseurs, zone fixe, pas de mission d'équipe…)
+  joinCode(code, $('pname').value, false, imp ? (id) => sb.rpc('config_save', { p_game: id, p_cfg: { mode: 'imposter' } }) : undefined);
 }
-export async function joinCode(code, name) {
+export async function joinCode(code, name, spec = false, after?: (id: string) => any) {
   name = (name || '').trim() || localStorage.n || 'Player' + ((Math.random() * 99) | 0);
-  const { data, error } = await sb.rpc('join_game', { p_code: code, p_name: name });
+  const { data, error } = await sb.rpc('join_game', { p_code: code, p_name: name, p_spec: !!spec });
   if (error) return toast(t(error.message));
   localStorage.n = name;
   localStorage.g = data;
+  await after?.(data);
   enter(data);
 }
 
@@ -236,12 +240,15 @@ export function renderLobby() {
   }
   const cap = state.G.hunters + state.G.hiders,
     host = isHost(),
-    mode = state.G.extract ? 'extract' : state.G.mode,
-    powers = state.G.mode == 'powers';
+    imp = !!state.G.imposter,
+    mode = state.G.extract ? 'extract' : imp ? 'imposter' : state.G.mode,
+    powers = state.G.mode == 'powers',
+    players = state.P.filter((p) => !p.spec);
   $('lname').textContent = state.G.name + (state.G.city ? ' · ' + state.G.city : '');
   $('lmode').textContent = t('opt_mode_' + mode);
   $('lcode').textContent = state.G.code;
-  $('lcount').textContent = state.P.length + '/' + cap;
+  // les spectateurs ne comptent pas dans les places
+  $('lcount').textContent = players.length + '/' + (imp ? state.G.hiders : cap) + (players.length < state.P.length ? ' · ' + (state.P.length - players.length) + ' 👁' : '');
   const ids = state.P.map((p) => p.id);
   if (state.joined)
     state.P.filter((p) => !state.joined.includes(p.id) && p.user_id != state.uid).forEach((p) =>
@@ -273,6 +280,7 @@ export function renderLobby() {
           (p.user_id == state.G.host ? ' <b>👑</b>' : '') +
           '<small>' +
           t(off ? 'offline' : p.ready ? 'ready' : 'notready') +
+          (p.spec ? ' · ' + t('spec_role') : '') +
           (v ? ' · ' + v.n : '') +
           '</small></span>' +
           (powers && hm == 'host' && host
@@ -290,7 +298,9 @@ export function renderLobby() {
                 .join('') +
               '</select>'
             : '') +
-          (rm == 'auto'
+          (p.spec
+            ? '<span class="chip">' + t('spec_role') + '</span>'
+            : rm == 'auto' || imp
             ? '<span class="chip">' + t('atrandom') + '</span>'
             : '<button class="chip ' +
               (p.want || '') +
@@ -305,7 +315,7 @@ export function renderLobby() {
       .join(''),
   );
   state.joined = ids;
-  $('rolehint').textContent = t('rh_' + rm);
+  $('rolehint').textContent = t(imp ? 'rh_imp' : 'rh_' + rm);
   document.querySelectorAll<HTMLInputElement>('#lobby .hostonly').forEach((e) => (e.style.display = host ? '' : 'none'));
   $('lsum').innerHTML = summary();
   // Les joueurs sont prévenus quand l'organisateur change les règles
@@ -317,7 +327,7 @@ export function renderLobby() {
   $('readyb').className = 'cta' + (state.me.ready ? ' done' : ' red');
   put($('readyb'), icon(state.me.ready ? 'check' : 'flag') + '<span>' + t(state.me.ready ? 'iamready' : 'setready') + '</span>');
   put($('startb'), icon('play') + '<span>' + t('start') + ' (' + n + '/' + state.P.length + ' ' + t('readys') + ')</span>');
-  $('startb').disabled = state.P.length < 2;
+  $('startb').disabled = players.length < 2;
   $('waiting').style.display = host ? 'none' : '';
   showLobbyZone();
   if (host) {
@@ -389,7 +399,7 @@ export async function publicList() {
           esc(g.name) +
           '<small>' +
           (g.city ? esc(g.city) + ' · ' : '') +
-          t('opt_mode_' + (g.extract ? 'extract' : g.mode)) +
+          t('opt_mode_' + (g.extract ? 'extract' : g.imposter ? 'imposter' : g.mode)) +
           ' · ' +
           g.n +
           '/' +
@@ -405,7 +415,7 @@ export async function publicList() {
 }
 export function pickPublic(code) {
   $('jcode').value = code;
-  ask(() => joinCode(code, $('pname2').value));
+  ask(() => joinCode(code, $('pname2').value, ($('jspec') as HTMLInputElement).checked));
 }
 
 export async function startGame(auto) {
@@ -432,7 +442,12 @@ export async function startGame(auto) {
 }
 // Extraction : durée et rétrécissement sont fixés
 export function modeUI() {
-  const ex = $('md').value == 'extract';
+  const im = $('md').value == 'imposter',
+    ex = $('md').value == 'extract';
+  // Imposteur : pas de chasseurs, et « fugitifs » devient « joueurs au maximum »
+  ($('nh').closest('.step').parentElement as HTMLElement).style.display = im ? 'none' : '';
+  $('nxlab').textContent = t(im ? 'maxplayers' : 'hiders');
+  $('imnote').style.display = im ? '' : 'none';
   $('dur').closest<HTMLInputElement>('div').parentElement.style.display = ex ? 'none' : '';
   $('shbox').style.display = ex ? 'none' : '';
   $('xnote').style.display = ex ? '' : 'none';

@@ -1,5 +1,7 @@
 // Ce que le serveur (Supabase) envoie au jeu.
 export type Role = 'hunter' | 'hider';
+// Un joueur peut aussi être spectateur (il regarde la partie sans jouer)
+export type PlayerRole = Role | 'spectator';
 
 export interface LatLng {
   lat: number;
@@ -29,6 +31,10 @@ export interface Game {
   host: string;
   mode: 'classic' | 'powers';
   extract: boolean;
+  imposter?: boolean; // mode Imposteur
+  extra_sec?: number; // temps ajouté (ou retiré) au chrono par les objectifs
+  paused_at?: string | null; // réunion en cours : la partie est en pause
+  reveal_until?: string | null; // un fugitif est révélé aux chasseurs
   detect: boolean;
   det_r: number;
   det_l2: number;
@@ -44,7 +50,7 @@ export interface Game {
   confine_until?: string | null;
   battue_until?: string | null; // Battue du Lièvre en cours
   next_code?: string | null;
-  winner?: Role | null;
+  winner?: Role | 'civil' | 'imposteur' | null;
   zone_plan?: { lat: number; lng: number; r: number }[] | null; // un cercle par étape, tiré par le serveur au lancement
   cfg: Record<string, any>;
 }
@@ -54,7 +60,11 @@ export interface Player {
   game_id: string;
   user_id: string;
   name: string;
-  role: Role | null;
+  role: PlayerRole | null;
+  spec?: boolean;
+  orig_role?: Role | null; // rôle au lancement (avant contamination)
+  contaminated?: boolean;
+  meeting_used?: boolean;
   hero: string | null;
   want: Role | null;
   ready: boolean;
@@ -65,7 +75,7 @@ export interface Player {
   kills: number;
   found_at: string | null;
   out_until: string | null;
-  out_reason: 'found' | 'zone' | 'left' | 'extracted' | null;
+  out_reason: 'found' | 'zone' | 'left' | 'extracted' | 'voted' | 'spec' | null;
   shield_until: string | null;
   skill_at: string | null;
   ult_used: boolean;

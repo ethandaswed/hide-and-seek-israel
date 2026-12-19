@@ -8,6 +8,8 @@ import { bearing } from './ui';
 import { zone } from './zone';
 import type { LatLng } from './types';
 
+// Les nouvelles récompenses (temps, invisible, libération) ont leurs propres libellés
+const rewT = (r: string) => t(['time', 'invis', 'free'].includes(r) ? 'rew_' + r : r);
 export const MI = { terminal: 'hack', scan: 'scanall', chest: 'confine', wires: 'tripwire', hold: 'flag' };
 export const CI = { together: 'users', split: 'target', hold: 'flag', code: 'key' };
 export const near = (p: LatLng) =>
@@ -187,7 +189,7 @@ export function missionUI(z) {
       t('g_' + m.type) +
       '</b><span class="rew">' +
       icon('show') +
-      t(m.rew) +
+      rewT(m.rew) +
       '</span><span class="mt"></span></div><p>' +
       t('x_' + m.type) +
       '</p><div class="mdist"><i aria-hidden="true">⬆</i><b></b></div><div class="bar"><i></i></div>' +
@@ -271,9 +273,9 @@ export async function finish(answer: string) {
   state.sel = -1; // la mission suivante : la plus proche
   drawMissions();
   fx('check');
-  banner(t('b_mission'), 'check', 'win', t('reward') + ' : ' + t(data.rew));
+  banner(t('b_mission'), 'check', 'win', t('reward') + ' : ' + rewT(data.rew));
   sound('win');
-  toast(t('done') + ' ' + t(data.rew) + (state.G.extract ? ' · ' + t('newclue') : ''), 4000, 'solo');
+  toast(t('done') + ' ' + rewT(data.rew) + (state.G.extract ? ' · ' + t('newclue') : ''), 4000, 'solo');
   state.lastX = 0;
   buzz([80, 60, 160]);
   if (data.rew == 'hint') getHint();

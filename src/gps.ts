@@ -1,5 +1,6 @@
 // La position du joueur : suivie en continu, affichée en douceur, envoyée au serveur sans vider la batterie.
 import { $, dist, now, sb, t, toast, until } from './core';
+import { angleDiff, heading } from './compass';
 import { pic } from './heroes';
 import { state } from './state';
 import type { LatLng } from './types';
@@ -11,7 +12,7 @@ let anim = 0;
 let lastFixAt = 0;
 let lastAsk = 0;
 let lastRestart = 0;
-let sent: (LatLng & { at: number }) | null = null;
+let sent: (LatLng & { at: number; hd: number | null }) | null = null;
 const track: { lat: number; lng: number; at: number }[] = []; // les dernières mesures, pour la vitesse
 
 /** Le point du joueur, avec le portrait de son personnage et une couleur selon son équipe */
@@ -19,7 +20,8 @@ export function playerIcon() {
   const hero = state.G?.mode == 'powers' && state.me?.hero;
   return L.divIcon({
     className: 'meicon',
-    html: '<i></i>' + (hero ? '<img src="' + pic(hero) + '" alt="">' : '<b></b>'),
+    // le cône bleu montre la direction où le joueur regarde (boussole du téléphone)
+    html: '<s class="cone"></s><i></i>' + (hero ? '<img src="' + pic(hero) + '" alt="">' : '<b></b>'),
     iconSize: [58, 58],
     iconAnchor: [29, 29],
   });
@@ -107,9 +109,12 @@ export function sendPosition() {
     real = Date.now();
   if (!pos || !sharing || !me?.alive || G?.status != 'running') return;
   const since = sent ? real - sent.at : Infinity,
-    moved = sent ? dist(sent.lat, sent.lng, pos.lat, pos.lng) : Infinity;
-  if (since < SEND_MIN || (moved < 3 && since < (fastSend() ? SEND_MIN : SEND_STILL))) return;
-  sent = { lat: pos.lat, lng: pos.lng, at: real };
+    moved = sent ? dist(sent.lat, sent.lng, pos.lat, pos.lng) : Infinity,
+    hd = heading(),
+    // un joueur qui tourne sur place est aussi envoyé : ses coéquipiers voient son regard bouger
+    turned = hd != null && (sent?.hd == null || Math.abs(angleDiff(sent.hd, hd)) > 15);
+  if (since < SEND_MIN || (moved < 3 && !turned && since < (fastSend() ? SEND_MIN : SEND_STILL))) return;
+  sent = { lat: pos.lat, lng: pos.lng, at: real, hd };
   const v = speedNow();
   sb.from('positions')
     .upsert({
@@ -122,6 +127,7 @@ export function sendPosition() {
       acc: real - pos.at < 180000 ? pos.acc : 999,
       age: Math.round((real - pos.at) / 1000),
       spd: v != null && Number.isFinite(v) ? Math.round(v * 100) / 100 : null,
+      heading: hd != null ? Math.round(hd) : null,
       updated_at: new Date(now()).toISOString(),
     })
     .then(({ error }: { error: any }) => {

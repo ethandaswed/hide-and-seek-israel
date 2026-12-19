@@ -609,3 +609,139 @@ details.cat[hidden],.cbody [hidden]{display:none}
 .pwc .uses{font-size:.78rem;top:6px}.pwc .uses:empty{display:none}
 
 .sheet.gp{max-width:min(94vw,520px)}.sheet.gp video{width:100%;max-height:68vh;border-radius:14px;background:#000;display:block}.sheet.gp small{color:var(--mut,#9aa);font-size:.78rem}
+
+/* ================= v16 : interface discrète, alliés, regard, talkie-walkie, Imposteur ================= */
+:root{--c-hunter:#ff4a55;--c-hider:#38d6ff}
+
+/* ---- Direction du regard (le cône tourne avec la boussole du téléphone) ---- */
+.cone{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;
+  background:conic-gradient(from -24deg at 50% 50%,var(--c,var(--r2)) 0 48deg,transparent 48deg);
+  -webkit-mask-image:radial-gradient(circle,#0000 0,#000 18%,#0000 70%);mask-image:radial-gradient(circle,#0000 0,#000 18%,#0000 70%);
+  will-change:transform}
+.meicon .cone{--c:#38b6ff;z-index:-1}
+.meicon .cone[style*="opacity: 1"]{filter:drop-shadow(0 0 6px #38b6ffaa)}
+
+/* ---- Alliés et équipes sur la carte ---- */
+.ally{--c:#fff;pointer-events:none}
+.ally.t-hunter,.ally.t-imposteur{--c:var(--c-hunter)}
+.ally.t-hider,.ally.t-civil{--c:var(--c-hider)}
+.ally .cone{width:96px;height:96px;margin:-48px 0 0 -48px}
+.ally .dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 10px var(--c),0 2px 6px #000a}
+.ally .nm{position:absolute;left:0;top:11px;transform:translateX(-50%);white-space:nowrap;font:800 .68rem/1 var(--body);padding:2px 6px;border-radius:99px;color:#fff;background:#05081099;border:1px solid var(--c);text-shadow:0 1px 2px #000}
+.ally .mic{display:none;position:absolute;left:10px;top:-22px;font-style:normal;font-size:.8rem;filter:drop-shadow(0 0 4px var(--c))}
+.ally.talk .mic{display:block}
+.ally.talk .dot{animation:meping .7s ease-out infinite}
+.hobj i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ff4a55;border:2px solid #fff;box-shadow:0 0 16px #ff4a55;animation:pulse .8s infinite alternate}
+.hobj .ic{width:18px;height:18px;color:#fff}
+
+/* ---- Barre du haut : petite, translucide ---- */
+#hud{top:calc(var(--safe-t) + 4px);left:6px;right:auto;margin:0;max-width:min(330px,calc(100% - 56px));gap:4px;padding:0}
+#hud>div{padding:2px 3px 3px;border-radius:12px;background:#0a0e20b8;box-shadow:0 2px 8px #0008}
+#hud small{font-size:.58rem;letter-spacing:.3px}
+#hud b{font-size:1.02rem;line-height:1.1}
+#hud #edge{font-size:.56rem;min-height:0}
+#barfold{position:fixed;z-index:812;top:calc(var(--safe-t) + 6px);inset-inline-end:6px;width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;font-size:1rem;line-height:1;background:#0a0e20b8;border:1px solid var(--line);transition:transform .2s}
+body.barfold #barfold{transform:rotate(90deg)}
+#topbar{top:calc(var(--safe-t) + 48px);left:6px;right:auto;margin:0;max-width:none;padding:0;justify-content:flex-start}
+#mebadge{padding:2px 10px 2px 2px;border-width:1.5px;min-height:34px;background:#0a0e20b8;gap:6px}
+#mebadge #meface{width:30px;height:30px}
+#mebadge #meface img,#mebadge #meface .ic{width:30px;height:30px}
+#mebadge b{font-size:.78rem}
+#mebadge small{font-size:.58rem;max-width:30vw}
+#menub{position:fixed;pointer-events:auto;top:calc(var(--safe-t) + 48px);inset-inline-end:6px;width:38px;min-height:38px;height:38px;padding:0;border-radius:50%;background:#0a0e20b8}
+#menub span{display:none}
+#goal{top:calc(var(--safe-t) + 48px);left:calc(50% + 20px);right:auto;margin:0;transform:translateX(-50%);min-height:34px;padding:2px 12px;font-size:.78rem;max-width:calc(100% - 170px);overflow:hidden;text-overflow:ellipsis;background:#0a0e20c0}
+#goal b{font-size:.78rem}
+#hidechip{display:none;position:fixed;z-index:815;top:calc(var(--safe-t) + 88px);left:50%;transform:translateX(-50%);align-items:center;gap:6px;font:800 .8rem var(--disp);padding:3px 14px;border-radius:99px;background:#1b2a6ccc;border:1px solid var(--cyan);color:#fff;direction:ltr;pointer-events:none}
+#hidechip.soon{background:#7a2a00dd;border-color:var(--orange);animation:pulse .6s infinite alternate}
+#alerts{top:calc(var(--safe-t) + 120px);left:8px;right:8px}
+#toast{top:calc(var(--safe-t) + 92px);padding:6px 14px;font-size:.82rem;background:#0a0e20dd;max-width:86%}
+body.barfold #hud>div:not(:first-child),body.barfold #goal,body.barfold #mebadge{display:none}
+body.barfold #topbar{pointer-events:none}
+
+/* ---- Boutons sur les bords (petits, translucides) ---- */
+#findme,#mapb{position:fixed;inset-inline-end:6px;width:42px;min-height:42px;height:42px;padding:0;border-radius:50%;z-index:830;background:#0a0e20b0;border:1.5px solid var(--line);bottom:calc(var(--dockh,120px) + 10px)}
+#findme span{display:none}
+#findme .ic,#mapb .ic{width:22px;height:22px}
+#mapb{bottom:calc(var(--dockh,120px) + 58px)}
+#dock{padding:4px 8px calc(4px + var(--safe-b));gap:4px;background:linear-gradient(180deg,#0a0e2000,#070a18cc 14px,#070a18e0)}
+#misrow #misb{min-height:38px;font-size:.8rem;padding:4px 12px}
+
+/* ---- Talkie-walkie ---- */
+#walkie{position:fixed;z-index:835;inset-inline-start:6px;bottom:calc(var(--dockh,120px) + 10px);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#walkie .wrow{display:flex;align-items:center;gap:6px}
+#ptt{width:64px;min-height:64px;height:64px;padding:0;border-radius:50%;background:#0d1330d0;border:2px solid var(--cyan);box-shadow:0 0 14px #2ee6ff55;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+#ptt .ic{width:30px;height:30px}
+#ptt.tx{background:#ff2e55;border-color:#fff;box-shadow:0 0 0 6px #ff2e5555,0 0 26px #ff2e55;transform:scale(1.08)}
+#walkie.off #ptt{opacity:.45;border-color:var(--line);box-shadow:none}
+#walkie .wsm{width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;background:#0a0e20b0;border:1px solid var(--line)}
+#walkie .wsm .ic{width:17px;height:17px}
+#wmute.on{border-color:var(--red);color:var(--red);background:#3a0a14c0}
+#wmute.on::after{content:"";position:absolute;width:22px;height:2px;background:var(--red);transform:rotate(-45deg);border-radius:2px}
+#wmute{position:relative}
+#walkie.muted #ptt{opacity:.7}
+#wvol{display:none;background:#0a0e20ee;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+#wvol.on{display:block}
+#wvol input{width:140px;margin:0;accent-color:var(--cyan)}
+#speakers{display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#speakers:empty{display:none}
+#speakers span{display:flex;align-items:center;gap:4px;font:700 .7rem var(--body);padding:2px 8px;border-radius:99px;background:#0a0e20dd;border:1px solid var(--cyan);animation:pulse .6s infinite alternate}
+#speakers span.me{border-color:#ff2e55}
+#speakers .ic{width:12px;height:12px}
+
+/* ---- Spectateur : filtre des équipes ---- */
+#specbar{display:none;position:fixed;z-index:815;top:calc(var(--safe-t) + 88px);left:50%;transform:translateX(-50%);gap:6px}
+#specbar .sf{width:auto;min-height:32px;padding:2px 12px;border-radius:99px;font-size:.74rem;background:#0a0e20c8;border:1.5px solid var(--line);display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0}
+#specbar .sf i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#specbar .sf.on{border-color:var(--c,#fff);box-shadow:0 0 10px var(--c,#fff)}
+body.pure-spec #dock>*:not(#spec){display:none}
+
+/* ---- Mode carte : uniquement le chrono et le talkie-walkie ---- */
+#maptime{display:none;position:fixed;z-index:840;top:calc(var(--safe-t) + 8px);left:50%;transform:translateX(-50%);font:900 1.3rem var(--disp);padding:2px 16px;border-radius:99px;background:#0a0e20a8;direction:ltr;cursor:pointer;font-variant-numeric:tabular-nums}
+body.mapmode #maptime{display:block}
+body.mapmode #hud,body.mapmode #barfold,body.mapmode #topbar,body.mapmode #menub,body.mapmode #goal,body.mapmode #hidechip,body.mapmode #findme,body.mapmode #mapb,body.mapmode #dock,body.mapmode #impdock,body.mapmode #specbar,body.mapmode #arrow,body.mapmode #alerts{display:none!important}
+body.mapmode #walkie{bottom:calc(var(--safe-b) + 14px)}
+body.mapmode #map .leaflet-control-container{display:none}
+
+/* ---- Volets : plus petits, la carte reste visible, un appui à côté les ferme ---- */
+.drawer{background:#02030a55}
+.drawer>.box{max-height:64vh;max-height:64dvh;padding:12px 14px calc(12px + var(--safe-b));background:#0a0e20eb}
+
+/* ---- Mode Imposteur : actions ---- */
+#impdock{display:none;position:fixed;z-index:832;inset-inline-end:6px;bottom:calc(var(--dockh,120px) + 108px);flex-direction:column;gap:6px;align-items:flex-end}
+#impdock .ia{display:flex;align-items:center;gap:6px;width:auto;min-height:40px;padding:4px 12px;border-radius:99px;font-size:.78rem;text-transform:none;letter-spacing:0;background:#0a0e20d0;border:1.5px solid var(--line)}
+#impdock .ia .ic{width:18px;height:18px}
+#impdock .ia small{opacity:.8;font-size:.66rem}
+#impdock .ia.hot{border-color:var(--red);box-shadow:0 0 12px #ff3b5588;color:#fff}
+#impdock .ia.wait{opacity:.55}
+body.meeting #impdock{display:none!important}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.plist button{justify-content:flex-start;text-transform:none;letter-spacing:0}
+
+/* ---- Réunion et vote ---- */
+#meet{display:none;position:fixed;inset:0;z-index:1900;background:#02030af0;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 12px);overflow:auto}
+#meet .mbox{width:100%;max-width:460px;max-height:100%;overflow:auto;background:#0b1230;border:1px solid var(--line);border-radius:var(--rad-l);padding:14px}
+#meet h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:1.05rem}
+#meet .mph{position:relative;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:var(--rad);background:#1b2a6c88;margin-bottom:6px;overflow:hidden}
+#meet .mph.vote{background:#6a1a2a88}
+#meet .mph .mt{font:900 1.3rem var(--disp);direction:ltr;font-variant-numeric:tabular-nums}
+#meet .mph .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff22}
+#meet .mph .bar i{display:block;height:100%;background:var(--cyan);width:100%;transition:width .9s linear}
+#meet .mplist{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+#meet .mp{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--rad);background:#ffffff0d;border:1px solid transparent}
+#meet .mp.mine{border-color:var(--red)}
+#meet .mp span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meet .mp .vd{font-style:normal;font-size:.7rem;color:var(--green);display:flex;align-items:center;gap:3px}
+#meet .mp .vd .ic{width:14px;height:14px}
+#meet .mp button{width:auto;min-height:34px;padding:2px 12px;font-size:.78rem}
+#meet .face{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;font-style:normal}
+#meet .note.ok{color:var(--green)}
+#meet .res h3{margin:8px 0 4px;font-size:1.2rem;text-align:center}
+#meet .rolebig{display:flex;align-items:center;justify-content:center;gap:8px;font:900 1.6rem var(--disp);color:var(--c);text-shadow:0 0 18px var(--c)}
+#meet .tally{margin:10px 0}
+#meet .tl{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #ffffff14}
+#reveal .irole{display:grid;place-items:center;width:110px;height:110px;margin:0 auto 6px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 30px var(--c)}
+#reveal .irole .ic{width:56px;height:56px;color:var(--c)}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;text-transform:none;letter-spacing:0}
+.chk input{width:20px;height:20px;accent-color:var(--cyan)}
+.mc.fake .act{margin-top:6px}

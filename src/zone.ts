@@ -20,7 +20,8 @@ export interface Zone {
 
 export function zone(): Zone {
   const G = state.G,
-    el = (now() - Date.parse(G.started_at)) / 1000,
+    // pendant une réunion, la partie est en pause : le temps est figé
+    el = ((G.paused_at ? Date.parse(G.paused_at) : now()) - Date.parse(G.started_at)) / 1000,
     step = G.shrink_sec || 240,
     ph = Math.floor(el / step),
     // Le cercle de l'étape n : tiré par le serveur (même plan pour tous). Sans plan (vieille partie) : centre fixe, 70 %.

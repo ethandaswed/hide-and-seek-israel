@@ -32,7 +32,9 @@ export const val = (k) =>
     : k == 'mode'
       ? state.G.extract
         ? 'extract'
-        : state.G.mode
+        : state.G.imposter
+          ? 'imposter'
+          : state.G.mode
       : k == 'name'
         ? state.G.name
         : COLS.includes(k)
@@ -64,6 +66,17 @@ export const UNIT = {
   cam_cooldown: 's',
   retry: 's',
   pts_mult: '%',
+  obj_time: 's',
+  obj_invis: 's',
+  h_hold: 's',
+  h_reveal: 's',
+  h_shrink: 's',
+  imp_cd: 's',
+  imp_range: 'm',
+  imp_det_cd: 's',
+  imp_talk: 's',
+  imp_vote: 's',
+  imp_report: 'm',
 };
 export const STEP = {
   radius: 50,
@@ -82,13 +95,31 @@ export const STEP = {
   x_base: 5,
   disc_step: 5,
   det_every: 5,
+  obj_time: 10,
+  obj_invis: 5,
+  h_hold: 5,
+  h_reveal: 5,
+  h_shrink: 30,
+  imp_cd: 15,
+  imp_det_cd: 15,
+  imp_talk: 10,
+  imp_vote: 5,
+  imp_range: 5,
+  imp_report: 5,
 };
 export const isX = () => val('mode') == 'extract',
-  isP = () => val('mode') != 'classic';
+  isI = () => val('mode') == 'imposter',
+  isP = () => val('mode') == 'powers' || val('mode') == 'extract';
 // Catégorie : [identifiant, icône, réglages, visible ?]
 export const CATS: [string, string, string[], (() => boolean)?][] = [
-  ['general', 'flag', ['name', 'mode', 'public', 'hunters', 'hiders', 'max', 'duration_min', 'auto_start', 'auto_min']],
-  ['teams', 'users', ['role_mode', 'hero_mode', 'hero_change', 'heroes']],
+  ['general', 'flag', ['name', 'mode', 'public', 'hunters', 'hiders', 'max', 'duration_min', 'contam', 'auto_start', 'auto_min']],
+  ['teams', 'users', ['role_mode', 'hero_mode', 'hero_change', 'heroes'], () => !isI()],
+  [
+    'imp',
+    'skull',
+    ['imp_n', 'imp_cd', 'imp_range', 'imp_tasks', 'imp_spy', 'imp_det', 'imp_det_cd', 'imp_radio', 'imp_talk', 'imp_vote', 'imp_reveal', 'imp_report'],
+    isI,
+  ],
   [
     'det',
     'target',
@@ -109,11 +140,30 @@ export const CATS: [string, string, string[], (() => boolean)?][] = [
       'det_min',
       'coop_disc',
     ],
+    () => !isI(),
   ],
   [
     'mis',
     'bolt',
-    ['missions', 'm_solo', 'm_choices', 'm_coop', 'm_time', 'coop_need', 'm_random', 'm_repeat', 'reward', 'clue_per'],
+    [
+      'missions',
+      'm_solo',
+      'm_choices',
+      'm_coop',
+      'm_time',
+      'coop_need',
+      'm_random',
+      'm_repeat',
+      'reward',
+      'obj_time',
+      'obj_invis',
+      'clue_per',
+      'h_obj',
+      'h_hold',
+      'h_reward',
+      'h_reveal',
+      'h_shrink',
+    ],
   ],
   [
     'ext',
@@ -163,6 +213,22 @@ export const CATS: [string, string, string[], (() => boolean)?][] = [
 // Réglages qui ne s'appliquent pas toujours
 export const WHEN = {
   auto_min: () => val('auto_start'),
+  // Contamination : impossible en Imposteur et en Extraction
+  contam: () => !isI() && !isX(),
+  hunters: () => !isI(),
+  // Les récompenses « temps » et « invisible » n'existent que si elles sont possibles dans ce mode
+  obj_time: () => val('missions') && !isX() && !isI() && ['mixed', 'time'].includes(val('reward')),
+  obj_invis: () => val('missions') && !isX() && !isI() && ['mixed', 'invis'].includes(val('reward')),
+  // Objectif des chasseurs (poste de contrôle)
+  h_obj: () => !isI() && !isX(),
+  h_hold: () => !isI() && !isX() && val('h_obj'),
+  h_reward: () => !isI() && !isX() && val('h_obj'),
+  h_reveal: () => !isI() && !isX() && val('h_obj') && ['mixed', 'reveal'].includes(val('h_reward')),
+  h_shrink: () => !isI() && !isX() && val('h_obj') && ['mixed', 'shrink'].includes(val('h_reward')),
+  imp_det_cd: () => val('imp_det'),
+  m_coop: () => val('missions') && !isI(),
+  coop_need: () => val('missions') && !isI(),
+  m_time: () => val('missions') && !isI(),
   hero_mode: isP,
   hero_change: () => isP() && val('hero_mode') == 'choice',
   heroes: isP,
@@ -181,16 +247,13 @@ export const WHEN = {
   coop_disc: () => val('detect') && val('disc'),
   m_solo: () => val('missions'),
   m_choices: () => val('missions'),
-  m_coop: () => val('missions'),
-  m_time: () => val('missions'),
-  coop_need: () => val('missions'),
   m_random: () => val('missions'),
   m_repeat: () => val('missions'),
   reward: () => val('missions'),
   clue_per: () => val('missions') && isX(),
   x_drop_at: () => val('x_fakes') > 1,
   shrink_sec: () => !isX() && val('f_shrink'),
-  f_shrink: () => !isX(),
+  f_shrink: () => !isX() && !isI(),
   cd_mult: isP,
   ult_uses: isP,
   cam_points: isP,
@@ -462,13 +525,15 @@ export function summary() {
   let h =
     row(t('mode'), t('opt_mode_' + val('mode'))) +
     row(t('dur'), val('duration_min') + ' min') +
-    row(t('players'), state.P.length + ' / ' + (val('hunters') + val('hiders'))) +
-    row(t('hunters') + ' · ' + t('hiders'), val('hunters') + ' · ' + val('hiders')) +
+    row(t('players'), state.P.filter((p) => !p.spec).length + ' / ' + (val('hunters') + val('hiders'))) +
+    (isI() ? '' : row(t('hunters') + ' · ' + t('hiders'), val('hunters') + ' · ' + val('hiders'))) +
+    (isI() || isX() ? '' : row(t('p_contam'), on(val('contam')))) +
     row(t('host'), host?.name || '-') +
     row(t('p_role_mode'), t('opt_role_mode_' + val('role_mode'))) +
     (isP() ? row(t('p_hero_mode'), t('opt_hero_mode_' + val('hero_mode'))) : '') +
     row(t('p_radius'), fmt(val('radius'))) +
-    row(t('head'), val('head_start_sec') + ' s') +
+    row(t('p_head_start_sec'), val('head_start_sec') + ' s') +
+    (isI() ? row(t('ir_imposteur'), val('imp_n') || t('opt_auto')) + row(t('p_imp_cd'), val('imp_cd') + ' s') : '') +
     row(t('p_diff'), t('opt_diff_' + val('diff'))) +
     row(
       t('p_detect'),
@@ -490,6 +555,7 @@ export const BUILTIN = {
   competitive: { mode: 'powers', diff: 'hard', det_count: false, f_hint: false, head_start_sec: 60, pts_mult: 150 },
   quick: { mode: 'powers', duration_min: 12, head_start_sec: 45, shrink_sec: 150, m_time: 150, cd_mult: 50 },
   extract: { mode: 'extract', duration_min: 30 },
+  imposter: { mode: 'imposter' },
 };
 export const defaults = () =>
   Object.fromEntries(

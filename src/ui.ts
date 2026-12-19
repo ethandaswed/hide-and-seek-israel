@@ -3,6 +3,7 @@ import { $, dist, esc, fmt, icon, put, t } from './core';
 import { findMe, setFollow } from './gps';
 import { activate, near, selMission } from './missions';
 import { xStart } from './extract';
+import { hobjText } from './objectives';
 import { state } from './state';
 import type { LatLng } from './types';
 import type { Zone } from './zone';
@@ -48,7 +49,7 @@ interface Goal {
 
 const showZone = () => {
   setFollow(false);
-  state.gm.fitBounds(state.zc.getBounds(), { paddingTopLeft: [16, 200], paddingBottomRight: [16, 220] });
+  state.gm.fitBounds(state.zc.getBounds(), { paddingTopLeft: [16, 80], paddingBottomRight: [16, 100] });
 };
 const missionsSheet = () => openSheet('misheet');
 const nearest = (pts: LatLng[]) =>
@@ -63,8 +64,23 @@ export function goal(z: Zone, out: boolean, inBan: boolean): Goal {
   // La zone va se déplacer : où aller (tout le monde, chasseurs compris, doit y être à temps)
   if (!z.fixed && !G.extract && z.next <= 45 && state.pos && dist(state.pos.lat, state.pos.lng, z.nlat, z.nlng) > z.nr - 10)
     return { text: t('goal_nextzone'), icon: 'alert', cls: 'warn', to: { lat: z.nlat, lng: z.nlng }, tap: showZone };
-  if (me.role == 'hunter') return { text: t('goal_hunt'), icon: 'target', tap: showZone };
-  if (z.el < G.head_start_sec) return { text: t('goal_gohide'), icon: 'eye-off', tap: showZone };
+  // Imposteur : l'imposteur n'a pas d'objectif, il observe et élimine ; les civils font leurs objectifs
+  if (G.imposter && state.imp?.irole == 'imposteur')
+    return { text: t(state.imp.grace > 0 ? 'goal_imp_wait' : 'goal_imp'), icon: 'skull', tap: () => openSheet('misheet') };
+  if (me.role == 'hunter') {
+    // Objectif des chasseurs : un poste de contrôle à tenir ensemble
+    const o = state.hobj;
+    if (o && !o.done)
+      return {
+        text: hobjText(),
+        icon: 'flag',
+        tap: () => {
+          state.gm.setView([o.lat, o.lng], 17);
+        },
+      };
+    return { text: t('goal_hunt'), icon: 'target', tap: showZone };
+  }
+  if (z.el < G.head_start_sec && !G.imposter) return { text: t('goal_gohide'), icon: 'eye-off', tap: showZone };
   if (G.extract && X?.points.length) return { text: t('goal_exit'), icon: 'exit', to: nearest(X.points), tap: findMe };
   const cur = MS && MS.phase == z.slot ? selMission() : null,
     solo = cur ? cur.pts[cur.step] : null;
@@ -73,7 +89,7 @@ export function goal(z: Zone, out: boolean, inBan: boolean): Goal {
   if (CO && !CO.done && CO.phase == z.slot)
     return { text: t('goal_coop').replace('{n}', t('gc_' + CO.type)), icon: 'users', to: nearest(CO.pts), tap: missionsSheet };
   if (G.extract) return { text: t('goal_clues'), icon: 'search', tap: missionsSheet };
-  return { text: t('goal_hide'), icon: 'eye-off', tap: showZone };
+  return { text: t(G.imposter ? 'goal_civ' : 'goal_hide'), icon: G.imposter ? 'users' : 'eye-off', tap: G.imposter ? () => openSheet('misheet') : showZone };
 }
 
 let current: Goal | null = null;

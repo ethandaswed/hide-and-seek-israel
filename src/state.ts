@@ -2,6 +2,17 @@
 import type { Game, Player, Position } from './types';
 
 export const state = {
+  // Direction du regard, alliés, spectateur, interface discrète
+  heading: null as number, // direction du téléphone (degrés, 0 = nord), lissée
+  allies: [] as any[], // ce que le serveur dit voir : coéquipiers, ou les deux équipes pour un spectateur
+  mapK: 'none' as 'none' | 'team' | 'spec',
+  specFilter: 'all',
+  barFolded: false,
+  mapOnly: false,
+  // Objectifs, Imposteur
+  hobj: null as any, // objectif des chasseurs
+  imp: null as any, // ce que le serveur me dit du mode Imposteur
+  meet: null as any, // réunion en cours
   // Application
   LG: +localStorage.l || 0, // 0 français, 1 anglais, 2 hébreu
   uid: undefined as string,
